@@ -215,11 +215,8 @@ document.getElementById('resetButtonReg').addEventListener('click', () => {
 });
 
 })();
-    </script>
 
-
-<script>
-
+// script 2
 const ec=new elliptic.ec('secp256k1');const n=ec.curve.n;const BN=ec.curve.n.constructor;
 
 function bytesToHex(buf){return Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,"0")).join("");}
@@ -515,10 +512,8 @@ window.signDeleteChallenge = function () {
         document.getElementById("errorMsg").style.display = "block";
     }
 };
-</script>
 
-
-<script>
+// script
 /*
 function hexToUint8(hex) {
   const arr = new Uint8Array(hex.length / 2);
