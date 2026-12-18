@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Keys using CryptoJS and Elliptic</title>
+    <link rel="icon" href="/images/50x50/10-10.ico.png" type="image/x-icon">
+  <script src="./js/elliptic.js"></script>
+  <script src="./js/crypto-js.js" defer></script>
+  <script src="./js/inputloader.js" defer></script>
+    <style>
+/* Global Box Sizing */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%; /* Full height for the body */
+    margin: 0; /* Remove default margins */
+}
+
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer & Edge */
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+}
+
+body {
+    font-family: 'Quicksand', Arial, sans-serif;
+}
+
+::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+  cursor: none;
+  font-weight: normal !important;
+}
+
+.middle-container-alt .active-tab { color: #fff; font-weight: bold; border-bottom: 2px solid #AAA;}
+.middle-container-alt .signed-message { display: none; }
+
+.middle-container-alt {
+  width: 100%; /* Fixed width */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  color: #000;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 10px;
+  flex-grow: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+  padding-bottom: 25px;
+  padding-right: 20px;
+}
+
+.middle-container-alt h3, h2 {
+    text-align: center;
+    font-size: 12px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+.middle-container-alt h3 {
+    background-color: #eee;
+    padding: 2% 1%;
+    font-size: clamp(0.8rem, 1vw, 2rem);
+    width: 100%;
+    color: #000;
+    max-width: 1000px;
+    margin: 0;
+    font-weight:normal;
+}
+
+.middle-container-alt .tab-container {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+    gap: 10px;
+    background: none;
+    font-size: clamp(0.2rem, 1vw, 1rem);
+    white-space: nowrap;
+}
+
+.middle-container-alt .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+    padding: 6px;
+    gap: 20px;
+    background: none;
+    border: 1px solid #ddd;
+    text-align: center;
+    transition: background-color 0.3s;
+    cursor: pointer;
+    font-size: clamp(0.9rem, 2.2vw, 1rem);
+}
+
+.middle-container-alt .tab img {width:20px}
+
+.middle-container-alt .menu-list-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+}
+
+.middle-container-alt .section-list-wrap {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 1000px;
+    height: auto;
+    margin-top:10px;
+}
+
+.menu-item {
+    padding: 15px 10px;
+    border-bottom: 1px solid #ddd;
+    font-size: clamp(14px, 1vw, 16px);
+    width: 100%;
+    cursor:pointer;
+}
+
+.menu-item:hover {
+    background: #aaa4;
+}
+
+.middle-container-alt .section {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    background-color: rgba(255, 255, 255, 0.1);
+    width: 100%;
+    color: #222;
+    max-width: 1000px;
+    height: auto;
+    border-radius: 8px;
+    font-size: clamp(0.9rem, 2.2vw, 1rem);
+}
+
+.middle-container-alt input[type="text"], input[type="password"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: clamp(0.5rem, 1.5vw, 1rem);
+    margin: 0.5rem 0;
+    border: 1px solid #ccc;
+    background-color: rgba(255, 255, 255, 0.5);
+    color: #000;
+    border-radius: 4px;
+    font-size: clamp(0.9rem, 2.2vw, 1rem);
+}
+
+
+.middle-container-alt .error {
+    display: none;
+    color: red;
+    margin-top: 1rem;
+    font-size: clamp(0.8rem, 2vw, 1rem);
+}
+
+.middle-container-alt .gen-btn {
+    cursor: pointer;
+    background-color: #fbfbfb;
+    border: 1px solid #ccc;
+    padding: 4px 12px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.middle-container-alt #resetButtonReg:hover,
+.middle-container-alt .tab:hover,
+.middle-container-alt .gen-btn:hover {
+    color: #000;
+}
+
+.middle-container-alt #resetButtonReg:hover {
+    background-color: white;
+    color: black;
+    border: 1px solid #ccc;
+}
+
+.middle-container-alt #key-infoReg {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    width: 100%;
+    overflow: hidden;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    height: auto;
+}
+
+.middle-container-alt .error p,
+.middle-container-alt .info p {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 10px;
+    gap: 10px;
+    width: 100%;
+    overflow: hidden;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    height: auto;
+}
+
+.middle-container-alt .unclickable {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1%;
+    background-color: rgba(0, 0, 0, 0.02);
+    gap: 1%;
+    border: 1px solid #ddd;
+    color: #000;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    font-size: clamp(0.9rem, 2.2vw, 1rem);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    white-space: pre-wrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    resize:none;
+    padding: 8px;
+    font-family: 'Quicksand', Arial, sans-serif;
+}
+
+.block-reg {
+  border:1px solid #ccc;
+  padding:8px;
+  margin-bottom:10px;
+  width:100%;
+}
+
+.header-reg {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  margin-bottom:8px;
+}
+
+.block-reg p,
+.header-reg p {
+  font-size:10px;
+  margin:0;
+}
+
+.reg-span {
+  word-break:break-all;
+}
+
+.header-reg button {
+  font-size:10px;
+  cursor:pointer;
+  background:none;
+  border:none;
+}
+
+.tab-extra {
+  display: none;
+  width: 100%;
+}
+
+.tab-extra.active {
+  display: block;
+}
+
+    </style>
+</head>
+<body data-page-type="iframe">
+<main class="middle-container-alt class-sig json-fields">
+
+<div class="tab-container" style="gap:0;">
+  <button class="tab" onclick="goBack()">&#9776; Menu List</button>
+  <div class="tab-row-btn">
+    <label for="jsonFile" id="jsonUploadButton">Load File</label>
+    <input type="file" id="jsonFile" accept=".json">
+  </div>
+  <button class="tab" style="border-left:0;" id="resetButtonReg">Reset &#8635</button>
+</div>
+<!-- <h3>Warning! Make sure the network is off and generate keys offline.</h3> -->
+
+<div class="menu-list-wrap" id="menu">
+    <div class="menu-item" data-target="generate-section">Generate Key Pair</div>
+    <div class="menu-item" data-target="sign-section">Sign Challenge</div>
+    <div class="menu-item" data-target="recover-section">Recover</div>
+    <div class="menu-item" data-target="child-section">Sign child</div>
+</div>
+
+<div class="section-list-wrap" id="sections" style="display:none;">
+    <!-- Key Generation Section -->
+    <div id="generate-section" class="section">
+        <h2>Generate Your Key Pair</h2>
+        <div id="key-infoReg" style="display: flex;">
+
+          <div class="block-reg">
+            <div class="header-reg">
+              <p>Private Key (Never Share):</p>
+              <button id="privateKeyRegC">Copy</button>
+            </div>
+            <textarea id="privateKeyReg" class="unclickable" spellcheck="falce" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder="Enter your private key or generate the new one ..."></textarea>
+          </div>
+
+          <div class="block-reg">
+            <div class="header-reg">
+              <p>Public Key (Shareable):</p>
+              <button id="publicKeyRegC">Copy</button>
+            </div>
+            <span id="publicKeyReg" class="reg-span"></span>
+          </div>
+
+        </div>
+
+<h2>Packed Keys</h2>
+<div class="block-reg">
+  <div class="header-reg">
+    <p>Packed String</p>
+    <button id="keyPackCopy">Copy</button>
+  </div>
+  <button onclick="packKeys()" hidden>Pack Keys</button>
+  <span class="reg-span" id="packedOutput" style="height:100px;"></span>
+</div>
+
+<div class="tab-container">
+  <button class="gen-btn" onclick="runAll()" style="background:#000;color:#fff;border:none;">Generate New Keys</button>
+  <button class="gen-btn" onclick="deriveAll()">Derive Keys</button>
+</div>
+
+<h2 id="expandToggle" style="margin-left:auto;cursor:pointer;margin-top:20px;border-bottom:1px solid">Expand Info</h2>
+<div id="extraSection" class="tab-extra" style="display:none;">
+<div class="block-reg">
+  <p>Profile Private</p>
+  <span class="reg-span" id="profilePriv"></span>
+  <p>Profile Public</p>
+  <span class="reg-span" id="profilePub"></span>
+</div>
+
+<div class="block-reg">
+  <p>Channel Private</p>
+  <span class="reg-span" id="channelPriv"></span>
+  <p>Channel Public</p>
+  <span class="reg-span" id="channelPub"></span>
+</div>
+
+<div class="block-reg">
+  <p>Root Chain</p>
+  <span class="reg-span" id="rootChainAll"></span>
+  <p>Root Chain Hash (16-char)</p>
+  <button onclick="hashRootChain()" hidden>Generate Root Hash</button>
+  <span class="reg-span" id="rootChainHash"></span>
+</div>
+</div>
+
+    </div>
+
+    <!-- Sign Challenge Section -->
+    <div id="sign-section" class="section" style="display: none;">
+
+      <div class="block-reg">
+        <p for="privateKeyInput" style="margin-bottom:4px;">Enter Your Private Key (from Key Generation):</p>
+        <textarea class="unclickable" type="text" id="privateKeyInput" placeholder="Enter your private key"spellcheck="falce" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
+
+      <div class="block-reg">
+        <p for="challenge" style="margin-bottom:4px;">Challenge (Message):</p>
+        <textarea class="unclickable" type="text" id="challenge" placeholder="Enter the challenge message" style="min-height:70px;"></textarea>
+      </div>
+
+        <div id="signed-message" class="outputReg block-reg" style="display: none;">
+          <div class="header-reg">
+            <p>Signed Message:</p>
+            <button id="signatureOutputC">Copy</button>
+          </div>
+          <span class="reg-span" id="signatureOutput"></span>
+        </div>
+
+        <div class="tab-container">
+          <button class="gen-btn" onclick="signChallengeKey()" style="background:#000;color:#fff;border:none;">Sign Challenge</button>
+        </div>
+
+        <div id="error-message" class="error" style="display: none;">
+            <p>Error: Please provide valid input for both the private key and the challenge.</p>
+        </div>
+    </div>
+
+    <div id="recover-section" class="section">
+      <div class="block-reg">
+        <p for="challenge" style="margin-bottom:4px;">Private Key:</p>
+        <textarea class="unclickable" type="text" id="inputPrivateKey" placeholder="Enter your private key"></textarea>
+      </div>
+
+      <div class="block-reg">
+        <p style="margin-bottom:4px;">Recovery Token:</p>
+        <textarea class="recoveryOutput unclickable" style="min-height:110px;"></textarea>
+      </div>
+
+      <div class="block-reg">
+        <div class="header-reg">
+          <p>Recovered Secret:</p>
+          <button id="keyPackCopy">Copy</button>
+        </div>
+        <span class="reg-span" id="recoveredSecret"></span>
+      </div>
+
+      <div class="tab-container">
+        <button class="gen-btn" style="background:#000;color:#fff;border:none;" onclick="recoverSecret()">Recover Secret</button>
+      </div>
+
+    </div>
+
+  <div id="child-section" class="section">
+      <div class="block-reg">
+        <p for="privateRoot" style="margin-bottom:4px;">Enter Your Private Key (from Key Generation):</p>
+        <textarea class="unclickable" type="text" id="privateRoot" placeholder="Enter your private key"spellcheck="falce" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+      </div>
+
+      <div class="block-reg">
+        <p for="challengeChild" style="margin-bottom:4px;">Challenge (Message):</p>
+        <textarea class="unclickable" type="text" id="challengeChild" placeholder="Enter the challenge message" style="min-height:70px;"></textarea>
+      </div>
+
+        <div id="signedProve" class="outputReg block-reg" style="display: none;">
+          <div class="header-reg">
+            <p>Signed Message:</p>
+            <button id="proveOutputC">Copy</button>
+          </div>
+          <span class="reg-span" id="proveOutput"></span>
+        </div>
+
+        <div class="tab-container">
+          <button class="gen-btn" onclick="signDeleteChallenge()" style="background:#000;color:#fff;border:none;">Sign Challenge</button>
+        </div>
+
+        <div id="errorMsg" class="error" style="display: none;">
+            <p>Error: Please provide valid input for both the private key and the challenge.</p>
+        </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- meta hidden -->
+<div class="app-meta-fetch ID-key-tools" hidden data-icon="/images/icons/autorenew.svg" data-name="Key Tools" data-version="Version 1.0.0" data-description="Key Tools." data-tab-about="About" data-tab-credits="Credits" data-tab-legal="Legal" data-link-1="Web Page" data-link-1-url="" data-link-2="Get Help" data-link-2-url="" data-link-3="Report Issue" data-link-3-url="" data-credits-p1="System Default" data-credits-p2="" data-legal-p1="© 2026 System Project" data-legal-p2=""></div>
+<!-- meta end -->
+</main>
+
+    <script>
+(function() {
+
+window.recoverSecret = function () {
+
+    const privateKeyHex = document.getElementById("inputPrivateKey").value.trim();
+    const tokenRaw = document.querySelector(".recoveryOutput").value.trim();
+
+    if (!privateKeyHex || !tokenRaw) {
+        alert("Missing private key or recovery token.");
+        return;
+    }
+
+    try {
+        const [ephemeralPubHex, encrypted] = tokenRaw.split('.');
+        if (!ephemeralPubHex || !encrypted) {
+            throw new Error("Invalid recovery token format.");
+        }
+
+        const ec = new elliptic.ec('secp256k1');
+        const privateKey = ec.keyFromPrivate(privateKeyHex, 'hex');
+        const ephemeralPub = ec.keyFromPublic(ephemeralPubHex, 'hex');
+
+        const sharedSecret = privateKey.derive(ephemeralPub.getPublic());
+        const aesKey = CryptoJS.SHA256(sharedSecret.toString(16)).toString();
+
+        const decrypted = CryptoJS.AES.decrypt(encrypted, CryptoJS.enc.Hex.parse(aesKey), {
+            mode: CryptoJS.mode.ECB,
+            padding: CryptoJS.pad.Pkcs7
+        });
+
+        const recovered = decrypted.toString(CryptoJS.enc.Utf8);
+
+        if (!recovered) throw new Error("Invalid decryption key or corrupted token.");
+
+        const [message, salt] = recovered.split('|');
+
+        document.getElementById("recoveredSecret").textContent =
+            "Passphrase: " + message + " | Salt: " + salt;
+
+        alert("Recovered Passphrase: " + message + "\nRecovered Salt: " + salt);
+
+    } catch (err) {
+        alert("Secret recovery failed: " + err.message);
+    }
+};
+
+// Function to sign a challenge
+window.signChallengeKey = async function() {
+    const privateKeyInput = document.getElementById("privateKeyInput").value.trim();
+    const challenge = document.getElementById("challenge").value.trim();
+
+    // Basic validation for private key and challenge
+    if (!privateKeyInput || !challenge) {
+        document.getElementById("error-message").style.display = 'flex';
+        document.getElementById("signed-message").style.display = 'none';
+        return;
+    }
+
+    try {
+        const curve = new elliptic.ec('secp256k1'); // secp256k1 curve for elliptic curve cryptography
+        const key = curve.keyFromPrivate(privateKeyInput, 'hex');
+        const challengeHash = CryptoJS.SHA256(challenge).toString(CryptoJS.enc.Hex);
+        const signature = key.sign(challengeHash); // Sign the hashed challenge
+        const rHex = signature.r.toString('hex').padStart(64, '0'); // Ensure r is 64 characters
+        const sHex = signature.s.toString('hex').padStart(64, '0'); // Ensure s is 64 characters
+        const signatureHex = rHex + sHex;
+        document.getElementById("signed-message").style.display = 'block';
+        document.getElementById("signatureOutput").textContent = signatureHex;
+        document.getElementById("error-message").style.display = 'none';
+    } catch (error) {
+        console.error("Error signing challenge:", error);
+        document.getElementById("error-message").style.display = 'flex';
+        document.getElementById("signed-message").style.display = 'none';
+    }
+}
+
+// Ensure no data is stored in cookies, localStorage, or sessionStorage
+window.addEventListener('beforeunload', () => {
+    privateKey = null;
+    publicKey = null;
+    keyPair = null;
+
+    const pkEl = document.getElementById("privateKeyReg");
+    const pubEl = document.getElementById("publicKeyReg");
+    const sigOut = document.getElementById("signatureOutput");
+
+    if (pkEl) pkEl.value = "";
+    if (pubEl) pubEl.value = "";
+    if (sigOut) sigOut.value = "";
+});
+
+
+// ========================
+// open a section
+document.querySelectorAll(".menu-item").forEach(item => {
+    item.addEventListener("click", () => {
+        const target = item.dataset.target;
+
+        // hide menu
+        document.getElementById("menu").style.display = "none";
+
+        // show sections container
+        document.getElementById("sections").style.display = "flex";
+
+        // hide all sections
+        document.querySelectorAll(".section").forEach(sec => {
+            sec.style.display = "none";
+        });
+
+        // show selected section
+        document.getElementById(target).style.display = "flex";
+    });
+});
+
+const toggleBtn = document.getElementById('expandToggle');
+const section = document.getElementById('extraSection');
+
+toggleBtn.addEventListener('click', () => {
+  const isHidden = section.style.display === 'none';
+
+  section.style.display = isHidden ? 'block' : 'none';
+  toggleBtn.textContent = isHidden ? 'Collapse Info' : 'Expand Info';
+});
+
+// go back to menu
+window.goBack = function() {
+    document.getElementById("sections").style.display = "none";
+    document.getElementById("menu").style.display = "flex";
+};
+
+function resetIframeState() {
+  // Ensure we’re on the intended page type
+  const body = document.querySelector('body[data-page-type="iframe"]');
+  if (!body) return;
+
+  // Target the container
+  const container = body.querySelector('main.middle-container-alt.class-sig');
+  if (!container) return;
+
+  // Select all inputs and textareas inside it
+  const fields = container.querySelectorAll('input, textarea');
+
+  fields.forEach(field => {
+    switch (field.type) {
+      case 'checkbox':
+      case 'radio':
+        field.checked = false;
+        break;
+      default:
+        field.value = '';
+    }
+  });
+}
+
+function showCopiedMessage(text) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = text;
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 500);
+    }, 1500);
+}
+
+
+// Function to copy content to clipboard when clicked
+function copyToClipboard(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+
+  // Prefer .value if it exists, otherwise use textContent
+  const text = (typeof el.value === "string") 
+    ? el.value 
+    : el.textContent;
+
+  if (!text) return;
+
+  navigator.clipboard.writeText(text)
+    .then(() => {
+      showCopiedMessage('Copied to clipboard');
+    })
+    .catch(error => {
+      alert('Failed to copy text: ' + error);
+    });
+}
+
+// Add click event listeners for private key, public key, and signature
+document.getElementById("privateKeyRegC").addEventListener("click", function() {
+    copyToClipboard("privateKeyReg");
+});
+
+document.getElementById("publicKeyRegC").addEventListener("click", function() {
+    copyToClipboard("publicKeyReg");
+});
+
+document.getElementById("keyPackCopy").addEventListener("click", function() {
+    copyToClipboard("packedOutput");
+});
+
+document.getElementById("signatureOutputC").addEventListener("click", function() {
+    copyToClipboard("signatureOutput");
+});
+
+document.getElementById("proveOutputC").addEventListener("click", () => {
+    copyToClipboard("proveOutput");
+});
+
+// Reset button functionality
+document.getElementById('resetButtonReg').addEventListener('click', () => {
+    resetIframeState();
+    location.reload();
+});
+
+})();
+    </script>
+
+
+<script>
+
+const ec=new elliptic.ec('secp256k1');const n=ec.curve.n;const BN=ec.curve.n.constructor;
+
+function bytesToHex(buf){return Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+function hmacSha512(keyHex,dataHex){const k=CryptoJS.enc.Hex.parse(keyHex);const d=CryptoJS.enc.Hex.parse(dataHex);return CryptoJS.HmacSHA512(d,k).toString(CryptoJS.enc.Hex);}
+function hmacSha256Hex(keyHex,dataStr){const k=CryptoJS.enc.Hex.parse(keyHex);const d=CryptoJS.enc.Utf8.parse(dataStr);return CryptoJS.HmacSHA256(d,k).toString(CryptoJS.enc.Hex);}
+
+
+// Function to generate public key using elliptic curve
+function generatePublicKey(privateKeyHex) {
+    const curve = new elliptic.ec('secp256k1'); // Define the curve (secp256k1)
+    const key = curve.keyFromPrivate(privateKeyHex, 'hex'); // Create key from private key
+    const publicKey = key.getPublic('hex'); // Get the public key in hex format
+    console.log("Public key generated successfully:", publicKey);
+    return publicKey;
+}
+
+// Function to generate a private key
+window.generateKeysReg = function() {
+    // Assign values without redeclaring
+    const randomBytes = crypto.getRandomValues(new Uint8Array(32));
+    console.log("Random bytes generated:", randomBytes);
+    privateKey = Array.from(randomBytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
+    console.log("Private key generated:", privateKey);
+    publicKey = generatePublicKey(privateKey);
+    document.getElementById("privateKeyReg").value = privateKey;
+    document.getElementById("publicKeyReg").textContent = publicKey;
+}
+
+
+async function runAll() {
+  window.generateKeysReg();
+  await deriveFromRootHD();
+  await hashRootChain();
+  await window.packKeys();
+}
+
+async function deriveAll() {
+  await deriveFromRootHD();
+  await deriveRoot();
+  await hashRootChain();
+  await window.packKeys();
+}
+
+/* ROOT */
+function deriveRoot(){
+const rootPriv=document.getElementById("privateKeyReg").value.trim();
+if(!rootPriv){alert("enter root priv");return;}
+const key=ec.keyFromPrivate(rootPriv);
+document.getElementById("publicKeyReg").textContent=key.getPublic().encode("hex",false);
+}
+
+/* DERIVE PROFILE + CHANNEL */
+function deriveFromRootHD(){
+  const rootPriv=document.getElementById("privateKeyReg").value.trim();
+  if(!rootPriv){alert("enter root priv");return;}
+
+  const rootKey=ec.keyFromPrivate(rootPriv);
+  const rootPub=rootKey.getPublic().encode("hex",true);
+
+  const rootChain = hmacSha256Hex(rootPriv,"chain");
+
+  document.getElementById("rootChainAll").textContent = rootChain;
+  console.log("ROOT CHAIN:", rootChain);
+
+  function derive(label){
+    const labelHex = bytesToHex(
+      new TextEncoder().encode(label)
+    );
+
+    const data = rootPub + labelHex;
+
+    let tweakHex = hmacSha256Hex(rootChain, data);
+
+    let tweak = new BN(tweakHex,16).umod(n);
+    if(tweak.isZero()) tweak = tweak.addn(1);
+
+    let childBN = rootKey.getPrivate().add(tweak).umod(n);
+    if(childBN.isZero()) childBN = childBN.addn(1);
+
+    const priv = childBN.toString(16).padStart(64,"0");
+    const key = ec.keyFromPrivate(priv);
+
+    return {
+      priv: priv,
+      pub: key.getPublic().encode("hex",false)
+    };
+  }
+
+  const profile = derive("profile");
+  const channel = derive("channel");
+
+  document.getElementById("profilePriv").textContent = profile.priv;
+  document.getElementById("profilePub").textContent = profile.pub;
+
+  document.getElementById("channelPriv").textContent = channel.priv;
+  document.getElementById("channelPub").textContent = channel.pub;
+}
+
+/* ROOT CHAIN HASH */
+function hashRootChain(){
+  const rootPriv = document.getElementById("privateKeyReg").value.trim();
+  if(!rootPriv){alert("enter root priv");return;}
+
+  const rootChain = hmacSha256Hex(rootPriv,"chain");
+
+  const hash16 = CryptoJS.SHA256(
+    CryptoJS.enc.Hex.parse(rootChain)
+  ).toString(CryptoJS.enc.Hex).slice(0,16);
+
+  document.getElementById("rootChainHash").textContent = hash16;
+}
+
+// ================================================
+const ecP = new elliptic.ec('secp256k1');
+
+/* ---------- HEX ---------- */
+
+function hexToBytes(hex){
+  const bytes=new Uint8Array(hex.length/2);
+  for(let i=0;i<bytes.length;i++){
+    bytes[i]=parseInt(hex.substr(i*2,2),16);
+  }
+  return bytes;
+}
+
+function bytesToHex(bytes){
+  return [...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- BASE58 ---------- */
+
+const alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+function bytesToBase58(bytes){
+  let num = BigInt("0x" + bytesToHex(bytes));
+  let out = "";
+
+  while(num > 0n){
+    const mod = num % 58n;
+    num /= 58n;
+    out = alphabet[Number(mod)] + out;
+  }
+
+  for(let i=0;i<bytes.length && bytes[i]===0;i++){
+    out="1"+out;
+  }
+
+  return out || "1";
+}
+
+function base58ToBytes(str){
+  str=str.replace(/-/g,"");
+
+  let num=0n;
+
+  for(const c of str){
+    const val=alphabet.indexOf(c);
+    if(val===-1) throw new Error("Invalid Base58");
+    num=num*58n+BigInt(val);
+  }
+
+  let hex=num.toString(16);
+  if(hex.length%2) hex="0"+hex;
+
+  let bytes=hexToBytes(hex);
+
+  let leading=0;
+  for(const c of str){
+    if(c==="1") leading++;
+    else break;
+  }
+
+  if(leading>0){
+    const out=new Uint8Array(leading+bytes.length);
+    out.set(bytes,leading);
+    return out;
+  }
+
+  return bytes;
+}
+
+/* ---------- FORMAT ---------- */
+
+function addSeparators(str,size=10){
+  return str.match(new RegExp(`.{1,${size}}`,'g')).join("-");
+}
+
+/* ---------- CHECKSUM ---------- */
+
+async function checksum4(bytes){
+  const hash=await crypto.subtle.digest("SHA-256",bytes);
+  return new Uint8Array(hash).slice(0,4);
+}
+
+/* ---------- PUBKEY ---------- */
+
+function compressPub(hex){
+  return ecP.keyFromPublic(hex,'hex').getPublic(true,'hex');
+}
+
+function decompressPub(hex){
+  try{
+    return ecP.keyFromPublic(hex,'hex').getPublic(false,'hex');
+  }catch(e){
+    throw new Error("Invalid compressed public key");
+  }
+}
+
+/* ---------- PACK ---------- */
+
+window.packKeys = async function(){
+
+  const rootChainHash = document.getElementById("rootChainHash").textContent.trim();
+  const profilePub = document.getElementById("profilePub").textContent.trim();
+  const channelPub = document.getElementById("channelPub").textContent.trim();
+
+  if(!rootChainHash || rootChainHash.length !== 16){
+    alert("Invalid root chain hash");
+    return;
+  }
+
+  const version = new Uint8Array([1]);
+
+  const parts = [
+    version,
+    hexToBytes(rootChainHash),
+    hexToBytes(compressPub(profilePub)),
+    hexToBytes(compressPub(channelPub))
+  ];
+
+  const total=parts.reduce((s,a)=>s+a.length,0);
+  const buffer=new Uint8Array(total);
+
+  let offset=0;
+  for(const p of parts){
+    buffer.set(p,offset);
+    offset+=p.length;
+  }
+
+  const cs=await checksum4(buffer);
+
+  const final=new Uint8Array(buffer.length+4);
+  final.set(buffer,0);
+  final.set(cs,buffer.length);
+
+  document.getElementById("packedOutput").textContent =
+    addSeparators(bytesToBase58(final),10);
+};
+
+window.signDeleteChallenge = function () {
+
+    const privateKey = document.getElementById("privateRoot").value.trim();
+    const challenge = document.getElementById("challengeChild").value.trim();
+
+    if (!privateKey || !challenge) {
+        document.getElementById("errorMsg").style.display = "block";
+        document.getElementById("signedProve").style.display = "none";
+        return;
+    }
+
+    try {
+
+        const ec = new elliptic.ec("secp256k1");
+        const key = ec.keyFromPrivate(privateKey, "hex");
+
+        // Root chain is derived exactly the same way as registration
+        const rootChain = hmacSha256Hex(privateKey, "chain");
+
+        const message = JSON.stringify({
+            action: "DELETE_ACCOUNT",
+            challenge,
+            rootChain
+        });
+
+        const hash = CryptoJS.SHA256(message);
+
+        const signature = key.sign(hash.toString(CryptoJS.enc.Hex));
+
+        const r = signature.r.toString("hex").padStart(64, "0");
+        const s = signature.s.toString("hex").padStart(64, "0");
+
+        const signatureHex = r + s;
+
+        document.getElementById("proveOutput").textContent = signatureHex;
+        document.getElementById("signedProve").style.display = "block";
+        document.getElementById("errorMsg").style.display = "none";
+
+    } catch (err) {
+
+        console.error(err);
+
+        document.getElementById("signedProve").style.display = "none";
+        document.getElementById("errorMsg").style.display = "block";
+    }
+};
+</script>
+
+
+<script>
+/*
+function hexToUint8(hex) {
+  const arr = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < arr.length; i++) {
+    arr[i] = parseInt(hex.substr(i * 2, 2), 16);
+  }
+  return arr;
+}
+
+function bufToHex(buffer) {
+  return Array.from(new Uint8Array(buffer))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function deriveContactsPriv(rootPrivHex) {
+
+  const ec = new elliptic.ec('secp256k1');
+  const n = ec.curve.n;
+
+  const rootBytes = hexToUint8(rootPrivHex);
+  const labelBytes = new TextEncoder().encode("contacts/v1");
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    rootBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  const mac = await crypto.subtle.sign("HMAC", key, labelBytes);
+  const macHex = bufToHex(mac);
+
+  const tmp = ec.keyFromPrivate(macHex, 'hex');
+  let bn = tmp.getPrivate().umod(n);
+
+  if (bn.isZero()) bn = bn.addn(1);
+
+  return bn.toString(16).padStart(64, "0");
+}
+
+window.deriveContactsKeyPair = async function () {
+
+  if (!privateKey) {
+    alert("Generate root key first.");
+    return;
+  }
+
+  const contactsPriv = await deriveContactsPriv(privateKey);
+
+  document.getElementById("contactsPrivOutput").value = contactsPriv;
+};
+*/
+</script>
+
+</body>
+</html>
