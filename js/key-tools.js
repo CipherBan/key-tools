@@ -200,6 +200,10 @@ document.getElementById("keyPackCopy").addEventListener("click", function() {
     copyToClipboard("packedOutput");
 });
 
+document.getElementById("recoveredSecretCopy").addEventListener("click", function() {
+    copyToClipboard("recoveredSecret");
+});
+
 document.getElementById("signatureOutputC").addEventListener("click", function() {
     copyToClipboard("signatureOutput");
 });
