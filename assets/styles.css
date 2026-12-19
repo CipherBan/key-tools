@@ -453,3 +453,63 @@ body {
   }
 }
 html, body, .middle-container-alt { max-width: 100%; }
+
+
+/* Key Tools responsive UI refresh — authoritative overrides for legacy layout. */
+html{width:100%;min-width:0;min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{width:100%;min-width:0;min-height:100vh;min-height:100dvh;height:auto;margin:0}
+.middle-container-alt{width:100%;max-width:none;min-width:0;min-height:100vh;min-height:100dvh;height:auto;padding:clamp(10px,2vw,20px);padding-bottom:max(24px,env(safe-area-inset-bottom));overflow-x:clip;overflow-y:visible;gap:14px}
+.middle-container-alt .tab-container,.middle-container-alt .menu-list-wrap,.middle-container-alt .section-list-wrap,.middle-container-alt .section,.middle-container-alt h3{width:100%;max-width:none;min-width:0}
+.middle-container-alt .key-tools-topbar{display:grid;grid-template-columns:minmax(125px,auto) minmax(90px,1fr) minmax(110px,150px) minmax(84px,auto);align-items:stretch;gap:8px;width:100%;max-width:none;min-width:0;white-space:normal}
+.middle-container-alt .key-tools-topbar>.tab,.middle-container-alt .key-tools-topbar .tab-row-btn,.middle-container-alt .key-tools-topbar .tab-row-btn label,.middle-container-alt .key-tools-topbar .network-status{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:44px;min-height:44px;max-height:44px;margin:0;padding:0 12px;border:1px solid #d6d6d6;border-radius:7px;box-sizing:border-box;font:inherit;font-size:14px;line-height:1;white-space:nowrap}
+.middle-container-alt .key-tools-topbar>.tab{flex:initial;gap:6px;background:#fff;color:#222}
+.middle-container-alt .key-tools-topbar>.tab:hover,.middle-container-alt .key-tools-topbar .tab-row-btn label:hover{background:#f5f6f7}
+.middle-container-alt .key-tools-topbar .network-status{flex-direction:row;gap:8px;background:#fff8e6;border-color:#e4c77d;color:#704d00;font-size:13px}
+.middle-container-alt .key-tools-topbar .network-status[data-status="offline"]{background:#eef9f1;border-color:#a8d5b5;color:#185c31}
+.middle-container-alt .key-tools-topbar .network-status[data-status="unknown"]{background:#f5f5f5;border-color:#ccc;color:#555}
+.middle-container-alt .key-tools-topbar .network-led{width:9px;height:9px;min-width:9px;flex:0 0 9px}
+.middle-container-alt .key-tools-topbar .tab-row-btn{position:relative;overflow:hidden}
+.middle-container-alt .key-tools-topbar .tab-row-btn label{background:#fff;color:#222;cursor:pointer}
+.middle-container-alt .key-tools-topbar .tab-row-btn input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.middle-container-alt .key-tools-topbar #resetButtonReg{min-width:0}
+.middle-container-alt .key-tools-topbar .menu-back-button[hidden]{display:none!important}
+.middle-container-alt .menu-list-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.middle-container-alt .menu-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:82px;padding:15px 16px;border:1px solid #dedede;border-radius:9px;background:#fff;color:#202124;text-align:left;font:inherit;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
+.middle-container-alt .menu-item:hover{background:#f8f9fa;border-color:#bfc5cc}
+.middle-container-alt .menu-item:focus-visible,.middle-container-alt button:focus-visible,.middle-container-alt .tab-row-btn label:focus-visible{outline:3px solid rgba(45,110,210,.35);outline-offset:2px}
+.middle-container-alt .menu-item-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.middle-container-alt .menu-item-copy strong{font-size:15px;line-height:1.3;font-weight:600}
+.middle-container-alt .menu-item-copy small{color:#666;font-size:12px;line-height:1.4;white-space:normal}
+.middle-container-alt .menu-item-arrow{flex:0 0 auto;color:#777;font-size:25px;line-height:1}
+.middle-container-alt .section-list-wrap{margin-top:0}
+.middle-container-alt .section{width:100%}
+.middle-container-alt .section h2{width:100%;text-align:left;font-size:18px;line-height:1.35;margin:4px 0 8px}
+.middle-container-alt .block-reg{min-width:0;max-width:100%}
+.middle-container-alt .tab-container:not(.key-tools-topbar){display:flex;flex-wrap:wrap;gap:10px;white-space:normal}
+.middle-container-alt .tab-container:not(.key-tools-topbar) .gen-btn{min-height:44px;flex:1 1 160px;padding:10px 16px}
+.middle-container-alt input,.middle-container-alt textarea,.middle-container-alt select,.middle-container-alt button{font-family:inherit}
+.middle-container-alt textarea{font-size:16px}
+@media(max-width:640px){
+ .middle-container-alt{padding:10px;gap:12px}
+ .middle-container-alt .key-tools-topbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .middle-container-alt .key-tools-topbar>.tab,.middle-container-alt .key-tools-topbar .tab-row-btn,.middle-container-alt .key-tools-topbar .tab-row-btn label,.middle-container-alt .key-tools-topbar .network-status{height:44px;min-height:44px;max-height:44px;font-size:14px}
+ .middle-container-alt .key-tools-topbar[data-view="section"] .menu-back-button:not([hidden]){grid-column:1;grid-row:1}
+ .middle-container-alt .key-tools-topbar[data-view="section"] .network-status{grid-column:2;grid-row:1}
+ .middle-container-alt .key-tools-topbar[data-view="menu"] .network-status{grid-column:1/-1;grid-row:1}
+ .middle-container-alt .key-tools-topbar .tab-row-btn{grid-column:1;grid-row:2}
+ .middle-container-alt .key-tools-topbar #resetButtonReg{grid-column:2;grid-row:2}
+ .middle-container-alt .menu-list-wrap{grid-template-columns:minmax(0,1fr);gap:9px}
+ .middle-container-alt .menu-item{min-height:76px;padding:14px}
+ .middle-container-alt .menu-item-copy strong{font-size:15px}
+ .middle-container-alt .menu-item-copy small{font-size:12px}
+ .middle-container-alt #key-infoReg{display:flex;flex-direction:column}
+ .middle-container-alt .section-list-wrap,.middle-container-alt .section,.middle-container-alt .block-reg{width:100%}
+ .middle-container-alt .tab-container:not(.key-tools-topbar) .gen-btn{flex-basis:100%}
+}
+@media(max-width:360px){
+ .middle-container-alt{padding:8px}
+ .middle-container-alt .key-tools-topbar{gap:6px}
+ .middle-container-alt .key-tools-topbar>.tab,.middle-container-alt .key-tools-topbar .tab-row-btn label,.middle-container-alt .key-tools-topbar .network-status{padding-left:7px;padding-right:7px;font-size:13px}
+ .middle-container-alt .menu-item{padding:12px}
+}
