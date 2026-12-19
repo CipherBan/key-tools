@@ -579,3 +579,125 @@ body{min-height:100vh;min-height:100dvh}
 /* Hidden view state must win over the view display rules above. */
 .middle-container-alt #menu[hidden],
 .middle-container-alt #sections[hidden] { display:none !important; }
+
+
+/* Final iframe-aware toolbar: all actions visible at every viewport width. */
+.middle-container-alt,
+.middle-container-alt * { box-sizing: border-box; }
+html, body, .middle-container-alt {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+.middle-container-alt {
+  align-items: stretch !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+.middle-container-alt #keyToolsToolbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  gap: 5px !important;
+  width: 100% !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+  padding: 3px 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  background: #fff !important;
+}
+.middle-container-alt #keyToolsToolbar > .tab,
+.middle-container-alt #keyToolsToolbar > .network-status,
+.middle-container-alt #keyToolsToolbar > .tab-row-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  border: 1px solid #d8d8d8 !important;
+  border-radius: 7px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+.middle-container-alt #keyToolsToolbar > .tab { gap: 3px !important; }
+.middle-container-alt #keyToolsToolbar > .network-status { gap: 4px !important; }
+.middle-container-alt #keyToolsToolbar .tab-row-btn label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+.middle-container-alt #keyToolsToolbar .toolbar-icon {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+}
+.middle-container-alt #keyToolsToolbar .toolbar-label,
+.middle-container-alt #keyToolsToolbar .network-status-label {
+  display: none !important;
+}
+.middle-container-alt #keyToolsToolbar .network-led {
+  display: inline-block !important;
+  width: 9px !important;
+  height: 9px !important;
+  min-width: 9px !important;
+  flex: 0 0 9px !important;
+  border-radius: 50% !important;
+}
+.middle-container-alt #keyToolsToolbar .menu-back-button[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.middle-container-alt #keyToolsToolbar #resetButtonReg {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-width: 0 !important;
+  color: #222 !important;
+  background: #fff !important;
+}
+.middle-container-alt #keyToolsToolbar #resetButtonReg .toolbar-icon {
+  display: inline-flex !important;
+}
+.middle-container-alt #keyToolsToolbar #resetButtonReg .toolbar-label {
+  display: none !important;
+}
+@media (min-width: 700px) {
+  .middle-container-alt #keyToolsToolbar .toolbar-label,
+  .middle-container-alt #keyToolsToolbar .network-status-label {
+    display: inline-block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
