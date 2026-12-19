@@ -101,19 +101,12 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   visibility: hidden;
   pointer-events: none;
 }
-.key-tools-topbar .toolbar-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  font-size: 20px;
-}
-.key-tools-topbar .toolbar-label,
 .key-tools-topbar .network-status-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* File chooser uses the same outer button geometry as Back and Reset. */
 .key-tools-topbar .tab-row-btn { position: relative; padding: 0; }
 .key-tools-topbar .tab-row-btn label {
   display: flex;
@@ -208,7 +201,6 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
 .menu-item-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .menu-item-copy strong { font-size: 15px; line-height: 1.3; font-weight: 600; }
 .menu-item-copy small { font-size: 12px; line-height: 1.4; color: #666; white-space: normal; }
-.menu-item-arrow { flex: 0 0 auto; color: #777; font-size: 25px; line-height: 1; }
 #sections {
   display: flex;
   flex-direction: column;
@@ -295,9 +287,10 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   #menu { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .menu-item { min-height: 72px; padding: 12px; }
   .key-tools-topbar { gap: 5px; }
-  .key-tools-topbar .toolbar-label,
-  .key-tools-topbar .network-status-label { display: none; }
-  .key-tools-topbar .toolbar-icon { font-size: 21px; }
+  .key-tools-topbar > .tab,
+  .key-tools-topbar > .tab-row-btn,
+  .key-tools-topbar > .network-status { font-size: 12px; }
+  .key-tools-topbar .network-status-label { text-overflow: clip; }
   .middle-container-alt .gen-btn { flex-basis: 100%; }
 }
 
