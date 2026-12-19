@@ -74,21 +74,48 @@ window.signChallengeKey = async function() {
     }
 }
 
-// Ensure no data is stored in cookies, localStorage, or sessionStorage
-window.addEventListener('beforeunload', () => {
-    privateKey = null;
-    publicKey = null;
-    keyPair = null;
+// Best-effort cleanup when this document is leaving. No key material is persisted.
+window.addEventListener('pagehide', () => {
+    document.querySelectorAll('input, textarea').forEach(field => {
+        if (field.type === 'checkbox' || field.type === 'radio') {
+            field.checked = false;
+        } else {
+            field.value = '';
+        }
+    });
 
-    const pkEl = document.getElementById("privateKeyReg");
-    const pubEl = document.getElementById("publicKeyReg");
-    const sigOut = document.getElementById("signatureOutput");
-
-    if (pkEl) pkEl.value = "";
-    if (pubEl) pubEl.value = "";
-    if (sigOut) sigOut.value = "";
+    document.querySelectorAll('.reg-span, #signatureOutput, #proveOutput, #recoveredSecret')
+        .forEach(output => { output.textContent = ''; });
 });
 
+
+
+function updateNetworkStatus() {
+    const indicator = document.getElementById('networkStatus');
+    if (!indicator) return;
+    const label = indicator.querySelector('.network-status-label');
+
+    if (typeof navigator.onLine !== 'boolean') {
+        indicator.dataset.status = 'unknown';
+        label.textContent = 'Connection status unknown';
+        indicator.title = 'This browser does not expose a reliable network status.';
+        return;
+    }
+
+    if (navigator.onLine) {
+        indicator.dataset.status = 'online';
+        label.textContent = 'Online — network may be reachable';
+        indicator.title = 'The browser reports a network connection. This does not guarantee Internet access. Key Tools remains usable; you may choose to disconnect before handling keys.';
+    } else {
+        indicator.dataset.status = 'offline';
+        label.textContent = 'Offline — browser reports no network';
+        indicator.title = 'The browser reports no network connection. This is a browser-level hint, not a security guarantee.';
+    }
+}
+
+updateNetworkStatus();
+window.addEventListener('online', updateNetworkStatus);
+window.addEventListener('offline', updateNetworkStatus);
 
 // ========================
 // open a section
@@ -241,10 +268,8 @@ function generatePublicKey(privateKeyHex) {
 window.generateKeysReg = function() {
     // Assign values without redeclaring
     const randomBytes = crypto.getRandomValues(new Uint8Array(32));
-    console.log("Random bytes generated:", randomBytes);
-    privateKey = Array.from(randomBytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
-    console.log("Private key generated:", privateKey);
-    publicKey = generatePublicKey(privateKey);
+    const privateKey = Array.from(randomBytes).map(byte => byte.toString(16).padStart(2, '0')).join('');
+    const publicKey = generatePublicKey(privateKey);
     document.getElementById("privateKeyReg").value = privateKey;
     document.getElementById("publicKeyReg").textContent = publicKey;
 }
@@ -283,7 +308,6 @@ function deriveFromRootHD(){
   const rootChain = hmacSha256Hex(rootPriv,"chain");
 
   document.getElementById("rootChainAll").textContent = rootChain;
-  console.log("ROOT CHAIN:", rootChain);
 
   function derive(label){
     const labelHex = bytesToHex(
