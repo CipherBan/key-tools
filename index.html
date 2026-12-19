@@ -15,16 +15,16 @@
 <main class="middle-container-alt class-sig json-fields">
 
 <div class="tab-container key-tools-topbar" id="keyToolsToolbar" data-view="menu">
-  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden aria-label="Back to main menu">← Back to menu</button>
+  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden aria-label="Back to main menu" title="Back to menu"><span class="toolbar-icon" aria-hidden="true">←</span><span class="toolbar-label">Back</span></button>
   <div id="networkStatus" class="network-status" role="status" aria-live="polite" data-status="unknown" title="Browser network status is a hint, not a guarantee of Internet access">
     <span class="network-led" aria-hidden="true"></span>
-    <span class="network-status-label">Checking connection…</span>
+    <span class="network-status-label">Checking…</span>
   </div>
   <div class="tab-row-btn">
-    <label for="jsonFile" id="jsonUploadButton">Load File</label>
+    <label for="jsonFile" id="jsonUploadButton" title="Load JSON file" aria-label="Load JSON file"><span class="toolbar-icon" aria-hidden="true">⇧</span><span class="toolbar-label">Load file</span></label>
     <input type="file" id="jsonFile" accept=".json">
   </div>
-  <button class="tab" style="border-left:0;" id="resetButtonReg">Reset &#8635</button>
+  <button class="tab" id="resetButtonReg" type="button" title="Reset fields" aria-label="Reset fields"><span class="toolbar-icon" aria-hidden="true">↻</span><span class="toolbar-label">Reset</span></button>
 </div>
 <!-- <h3>Warning! Make sure the network is off and generate keys offline.</h3> -->
 
