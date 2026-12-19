@@ -52,6 +52,7 @@ body {
   gap: 10px;
   overflow: hidden;
   padding: 10px;
+  margin: 0 auto;
   flex-grow: 1;
   overflow-x: hidden;
   overflow-y: auto;
