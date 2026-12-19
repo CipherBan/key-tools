@@ -779,3 +779,39 @@ html::-webkit-scrollbar,
   max-height: none !important;
   overflow: visible !important;
 }
+
+
+/* Explicit visible scrollbar styling (Chromium, Edge, Firefox, WebKit). */
+html, body, .middle-container-alt {
+  scrollbar-width: auto !important;
+  scrollbar-color: #888 #eeeeee !important;
+  -ms-overflow-style: scrollbar !important;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.middle-container-alt::-webkit-scrollbar {
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+.middle-container-alt::-webkit-scrollbar-track {
+  display: block !important;
+  background: #eeeeee !important;
+  border-radius: 8px;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+.middle-container-alt::-webkit-scrollbar-thumb {
+  display: block !important;
+  background: #888888 !important;
+  border: 3px solid #eeeeee !important;
+  border-radius: 8px !important;
+  min-height: 28px;
+}
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+.middle-container-alt::-webkit-scrollbar-thumb:hover {
+  background: #666666 !important;
+}
