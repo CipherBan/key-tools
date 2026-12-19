@@ -574,3 +574,8 @@ body{min-height:100vh;min-height:100dvh}
 @media(min-width:561px){
  .middle-container-alt #keyToolsToolbar .toolbar-label,.middle-container-alt #keyToolsToolbar .network-status-label{display:inline-block}
 }
+
+
+/* Hidden view state must win over the view display rules above. */
+.middle-container-alt #menu[hidden],
+.middle-container-alt #sections[hidden] { display:none !important; }
