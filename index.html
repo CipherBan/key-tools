@@ -15,25 +15,25 @@
 <main class="middle-container-alt class-sig json-fields">
 
 <div class="tab-container key-tools-topbar" id="keyToolsToolbar" data-view="menu">
-  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden aria-label="Back to main menu" title="Back to menu"><span class="toolbar-icon" aria-hidden="true">←</span><span class="toolbar-label">Back</span></button>
+  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden title="Back to menu">Back</button>
   <div id="networkStatus" class="network-status" role="status" aria-live="polite" data-status="unknown" title="Browser network status is a hint, not a guarantee of Internet access">
     <span class="network-led" aria-hidden="true"></span>
-    <span class="network-status-label">Checking…</span>
+    <span class="network-status-label">Checking</span>
   </div>
-  <div class="tab-row-btn">
-    <label for="jsonFile" id="jsonUploadButton" title="Load JSON file" aria-label="Load JSON file"><span class="toolbar-icon" aria-hidden="true">⇧</span><span class="toolbar-label">Load file</span></label>
+  <div class="tab tab-row-btn">
+    <label for="jsonFile" id="jsonUploadButton" title="Load JSON file">Load file</label>
     <input type="file" id="jsonFile" accept=".json">
   </div>
-  <button class="tab" id="resetButtonReg" type="button" title="Reset fields" aria-label="Reset fields"><span class="toolbar-icon" aria-hidden="true">↻</span><span class="toolbar-label">Reset</span></button>
+  <button class="tab" id="resetButtonReg" type="button" title="Reset fields">Reset</button>
 </div>
 <div id="keyToolsMessage" class="key-tools-message" role="status" aria-live="polite" hidden></div>
 <!-- <h3>Warning! Make sure the network is off and generate keys offline.</h3> -->
 
 <section class="menu-list-wrap" id="menu" aria-label="Key Tools operations">
-    <button class="menu-item" type="button" data-target="generate-section"><span class="menu-item-copy"><strong>Generate Key Pair</strong><small>Create a root key pair and derive profile and channel keys.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
-    <button class="menu-item" type="button" data-target="sign-section"><span class="menu-item-copy"><strong>Sign Challenge</strong><small>Sign an authentication challenge with a private key.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
-    <button class="menu-item" type="button" data-target="recover-section"><span class="menu-item-copy"><strong>Recover Secret</strong><small>Recover a secret using a private key and recovery token.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
-    <button class="menu-item" type="button" data-target="child-section"><span class="menu-item-copy"><strong>Sign Child / Delete Challenge</strong><small>Sign the child-account or deletion challenge.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
+    <button class="menu-item" type="button" data-target="generate-section"><span class="menu-item-copy"><strong>Generate Key Pair</strong><small>Create a root key pair and derive profile and channel keys.</small></span></button>
+    <button class="menu-item" type="button" data-target="sign-section"><span class="menu-item-copy"><strong>Sign Challenge</strong><small>Sign an authentication challenge with a private key.</small></span></button>
+    <button class="menu-item" type="button" data-target="recover-section"><span class="menu-item-copy"><strong>Recover Secret</strong><small>Recover a secret using a private key and recovery token.</small></span></button>
+    <button class="menu-item" type="button" data-target="child-section"><span class="menu-item-copy"><strong>Sign Child / Delete Challenge</strong><small>Sign the child-account or deletion challenge.</small></span></button>
 </section>
 
 <div class="section-list-wrap" id="sections" hidden>
