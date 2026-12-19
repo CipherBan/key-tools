@@ -122,11 +122,13 @@ window.addEventListener('offline', updateNetworkStatus);
 document.querySelectorAll(".menu-item").forEach(item => {
     item.addEventListener("click", () => {
         const target = item.dataset.target;
+        const toolbar = document.getElementById("keyToolsToolbar");
 
-        // Enter the selected operation; show the back button only inside a section.
+        // Enter one operation and update the toolbar's explicit layout state.
         document.getElementById("menu").style.display = "none";
         const backButton = document.getElementById("menuBackButton");
         if (backButton) backButton.hidden = false;
+        if (toolbar) toolbar.dataset.view = "section";
 
         // show sections container
         document.getElementById("sections").style.display = "flex";
@@ -157,6 +159,8 @@ window.goBack = function() {
     document.getElementById("menu").style.display = "flex";
     const backButton = document.getElementById("menuBackButton");
     if (backButton) backButton.hidden = true;
+    const toolbar = document.getElementById("keyToolsToolbar");
+    if (toolbar) toolbar.dataset.view = "menu";
 };
 
 function resetIframeState() {
