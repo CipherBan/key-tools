@@ -127,31 +127,9 @@ css.textContent = `
 #jsonLoadButton:hover {
     background: #ddd;
 }
-.tab-row-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    max-width: 33%;
-}
+/* The file chooser and its toolbar button are styled only in assets/styles.css. */
 #jsonFile {
     display: none;
-}
-#jsonUploadButton {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #ddd;
-    border-left: none;
-    border-left: none;
-    background: none;
-    font-size: clamp(0.9rem, 2.2vw, 1rem);
-    cursor: pointer;
-}
-#jsonUploadButton:hover {
-    background: #eaeaea;
 }
 @media(max-width:600px) {
     #searchOverlay {
