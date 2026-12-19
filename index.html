@@ -15,7 +15,7 @@
 <main class="middle-container-alt class-sig json-fields">
 
 <div class="tab-container key-tools-topbar" id="keyToolsToolbar" data-view="menu">
-  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden title="Back to menu">Back</button>
+  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" disabled aria-label="Home" title="You are on Home">Home</button>
   <div id="networkStatus" class="network-status" role="status" aria-live="polite" data-status="unknown" title="Browser network status is a hint, not a guarantee of Internet access">
     <span class="network-led" aria-hidden="true"></span>
     <span class="network-status-label">Checking</span>
@@ -71,12 +71,13 @@
 </div>
 
 <div class="tab-container">
-  <button class="gen-btn" onclick="runAll()" style="background:#000;color:#fff;border:none;">Generate New Keys</button>
-  <button class="gen-btn" onclick="deriveAll()">Derive Keys</button>
+  <button class="gen-btn primary-action" type="button" onclick="runAll()">Generate New Keys</button>
+  <button class="gen-btn" type="button" onclick="deriveAll()">Derive Keys</button>
+  <button class="gen-btn" type="button" onclick="openKeyBackupDialog()">Save Backup</button>
 </div>
 
-<h2 id="expandToggle" style="margin-left:auto;cursor:pointer;margin-top:20px;border-bottom:1px solid">Expand Info</h2>
-<div id="extraSection" class="tab-extra" style="display:none;">
+<button id="expandToggle" class="details-toggle" type="button" aria-expanded="false" aria-controls="extraSection">Show derived details</button>
+<div id="extraSection" class="tab-extra" hidden>
 <div class="block-reg">
   <p>Profile Private</p>
   <span class="reg-span" id="profilePriv"></span>
@@ -100,13 +101,6 @@
 </div>
 </div>
 
-<div class="key-backup-actions" aria-label="Export generated keys">
-  <p class="key-backup-warning">Backup contains private keys. Save or print it only somewhere you control.</p>
-  <div class="tab-container key-backup-buttons">
-    <button type="button" class="gen-btn" onclick="exportKeyBackup()">Download Backup</button>
-    <button type="button" class="gen-btn" onclick="printKeyBackup()">Print / Save PDF</button>
-  </div>
-</div>
 <section id="keyBackupPrint" class="key-backup-print" aria-label="Key backup print document"></section>
 
     </div>
@@ -202,5 +196,17 @@
 <!-- meta end -->
 </main>
 
+<div id="keyBackupDialog" class="backup-dialog-backdrop" hidden>
+  <section class="backup-dialog" role="dialog" aria-modal="true" aria-labelledby="keyBackupTitle" aria-describedby="keyBackupDescription">
+    <h2 id="keyBackupTitle">Save your new keys</h2>
+    <p id="keyBackupDescription">Your keys have been generated. Your private key is needed to recover access. Save a backup now; it will not be stored by this website.</p>
+    <p class="backup-dialog-warning">Important: The backup contains private keys. Keep it private, preferably offline. Anyone with these keys may be able to control your account. Avoid shared or cloud-synced folders.</p>
+    <div class="backup-dialog-actions">
+      <button type="button" id="backupDownloadAction" class="gen-btn primary-action">Download backup</button>
+      <button type="button" id="backupPrintAction" class="gen-btn">Print / Save PDF</button>
+      <button type="button" id="backupCloseAction" class="gen-btn">Not now</button>
+    </div>
+  </section>
+</div>
 </body>
 </html>
