@@ -513,3 +513,32 @@ body{width:100%;min-width:0;min-height:100vh;min-height:100dvh;height:auto;margi
  .middle-container-alt .key-tools-topbar>.tab,.middle-container-alt .key-tools-topbar .tab-row-btn label,.middle-container-alt .key-tools-topbar .network-status{padding-left:7px;padding-right:7px;font-size:13px}
  .middle-container-alt .menu-item{padding:12px}
 }
+
+
+/* Stable toolbar v2: fixed four-slot layout in every navigation state. */
+.middle-container-alt .key-tools-topbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row;align-items:stretch!important;justify-items:stretch;gap:8px!important;width:100%!important;max-width:none!important;min-width:0!important;white-space:nowrap}
+.middle-container-alt .key-tools-topbar>.tab,.middle-container-alt .key-tools-topbar>.network-status,.middle-container-alt .key-tools-topbar>.tab-row-btn{display:flex!important;position:relative;align-items:center!important;justify-content:center!important;justify-self:stretch;align-self:stretch;width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important;border:1px solid #d8d8d8!important;border-radius:8px!important;overflow:hidden;white-space:nowrap!important;font-size:14px!important;line-height:1!important}
+.middle-container-alt .key-tools-topbar>.tab{flex:none!important;gap:6px!important;background:#fff;color:#222}
+.middle-container-alt .key-tools-topbar>.network-status{flex:none!important;gap:7px!important;background:#fff8e6;border-color:#e4c77d!important;color:#704d00}
+.middle-container-alt .key-tools-topbar>.network-status[data-status="offline"]{background:#eef9f1;border-color:#a8d5b5!important;color:#185c31}
+.middle-container-alt .key-tools-topbar>.network-status[data-status="unknown"]{background:#f5f5f5;border-color:#ccc!important;color:#555}
+.middle-container-alt .key-tools-topbar .network-led{display:inline-block;width:9px!important;height:9px!important;min-width:9px!important;flex:0 0 9px!important;border-radius:50%}
+.middle-container-alt .key-tools-topbar .tab-row-btn{overflow:hidden!important}
+.middle-container-alt .key-tools-topbar .tab-row-btn label{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px;width:100%!important;min-width:0!important;max-width:100%!important;height:100%!important;min-height:44px!important;max-height:44px!important;margin:0!important;padding:0 6px!important;border:0!important;background:transparent!important;color:#222;font-size:14px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden;cursor:pointer}
+.middle-container-alt .key-tools-topbar .tab-row-btn input[type="file"]{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.middle-container-alt .key-tools-topbar .toolbar-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:19px;line-height:1}
+.middle-container-alt .key-tools-topbar .toolbar-label{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.middle-container-alt .key-tools-topbar .menu-back-button[hidden]{display:flex!important;visibility:hidden!important;pointer-events:none!important}
+.middle-container-alt .menu-list-wrap{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-self:stretch!important;justify-self:stretch!important;justify-items:stretch!important;width:100%!important;max-width:none!important;min-width:0!important}
+.middle-container-alt .menu-list-wrap .menu-item{width:100%!important;min-width:0!important;max-width:none!important}
+@media(max-width:560px){
+ .middle-container-alt .key-tools-topbar{gap:6px!important}
+ .middle-container-alt .key-tools-topbar>.tab,.middle-container-alt .key-tools-topbar>.network-status,.middle-container-alt .key-tools-topbar>.tab-row-btn{padding:0 4px!important}
+ .middle-container-alt .key-tools-topbar .toolbar-label,.middle-container-alt .key-tools-topbar .network-status-label{display:none!important}
+ .middle-container-alt .key-tools-topbar .toolbar-icon{font-size:21px}
+ .middle-container-alt .menu-list-wrap{grid-template-columns:minmax(0,1fr)!important}
+ .middle-container-alt .menu-list-wrap .menu-item{min-height:72px}
+}
+@media(min-width:561px){
+ .middle-container-alt .key-tools-topbar .toolbar-label,.middle-container-alt .key-tools-topbar .network-status-label{display:inline-block}
+}
