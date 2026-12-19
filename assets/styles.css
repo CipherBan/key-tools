@@ -882,7 +882,7 @@ body::-webkit-scrollbar-thumb:hover,
 #keyToolsMessage,
 .key-tools-message {
   display: inline-block;
-  width: fit-content;
+  width: max-content;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
