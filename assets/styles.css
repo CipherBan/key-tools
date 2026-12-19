@@ -838,3 +838,41 @@ body::-webkit-scrollbar-thumb:hover,
   background: #f1faf3;
   color: #205c35;
 }
+
+
+/* Key backup controls and dedicated print layout. */
+.key-backup-actions { width:100%; margin:18px 0 24px; }
+.key-backup-warning { margin:0 0 8px; color:#8a4b12; font-size:13px; line-height:1.45; }
+.key-backup-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.key-backup-buttons .gen-btn { min-height:44px; flex:1 1 180px; }
+.key-backup-print { display:none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body { height:auto!important; overflow:visible!important; background:#fff!important; }
+  body * { visibility:hidden!important; }
+  #keyBackupPrint, #keyBackupPrint * { visibility:visible!important; }
+  #keyBackupPrint {
+    display:block!important;
+    position:absolute!important;
+    inset:0!important;
+    width:100%!important;
+    color:#111!important;
+    background:#fff!important;
+    font:11pt/1.45 Arial,sans-serif!important;
+  }
+  #keyBackupPrint h1 { font-size:20pt; margin:0 0 8mm; }
+  #keyBackupPrint h2 { font-size:12pt; margin:5mm 0 2mm; page-break-after:avoid; }
+  #keyBackupPrint pre {
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere!important;
+    word-break:break-all!important;
+    border:1px solid #bbb;
+    padding:3mm;
+    font:9pt/1.4 monospace!important;
+  }
+  #keyBackupPrint .print-warning {
+    padding:3mm;
+    border:2px solid #9b2222;
+    font-weight:bold;
+  }
+}
