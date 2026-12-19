@@ -876,3 +876,17 @@ body::-webkit-scrollbar-thumb:hover,
     font-weight:bold;
   }
 }
+
+
+/* Keep validation messages compact while allowing long messages to wrap safely. */
+#keyToolsMessage,
+.key-tools-message {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#keyToolsMessage[hidden], .key-tools-message[hidden] { display:none!important; }
