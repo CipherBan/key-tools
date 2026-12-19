@@ -701,3 +701,27 @@ html, body, .middle-container-alt {
     text-overflow: ellipsis !important;
   }
 }
+
+
+/* Fix mobile grid leftovers from the earlier two-row toolbar: every visible
+   toolbar action must occupy the single 48px row. */
+.middle-container-alt #keyToolsToolbar > .menu-back-button,
+.middle-container-alt #keyToolsToolbar > .network-status,
+.middle-container-alt #keyToolsToolbar > .tab-row-btn,
+.middle-container-alt #keyToolsToolbar > #resetButtonReg {
+  grid-row: 1 !important;
+  grid-column: auto !important;
+  align-self: center !important;
+}
+.middle-container-alt #keyToolsToolbar > .menu-back-button[hidden] {
+  display: none !important;
+}
+.middle-container-alt #keyToolsToolbar > .network-status {
+  grid-column: auto !important;
+}
+.middle-container-alt #keyToolsToolbar > .tab-row-btn,
+.middle-container-alt #keyToolsToolbar > #resetButtonReg {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
