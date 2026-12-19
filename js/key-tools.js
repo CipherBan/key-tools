@@ -152,7 +152,7 @@ document.querySelectorAll(".menu-item").forEach(item => {
         if (menu) menu.hidden = true;
         if (sections) sections.hidden = false;
         const backButton = document.getElementById("menuBackButton");
-        if (backButton) backButton.hidden = false;
+        if (backButton) { backButton.disabled = false; backButton.title = "Return to Home"; }
         if (toolbar) toolbar.dataset.view = "section";
 
         // show sections container
@@ -171,10 +171,10 @@ const toggleBtn = document.getElementById('expandToggle');
 const section = document.getElementById('extraSection');
 
 toggleBtn.addEventListener('click', () => {
-  const isHidden = section.style.display === 'none';
-
-  section.style.display = isHidden ? 'block' : 'none';
-  toggleBtn.textContent = isHidden ? 'Collapse Info' : 'Expand Info';
+  const opening = section.hidden;
+  section.hidden = !opening;
+  toggleBtn.setAttribute('aria-expanded', String(opening));
+  toggleBtn.textContent = opening ? 'Hide derived details' : 'Show derived details';
 });
 
 // go back to menu
@@ -184,7 +184,7 @@ window.goBack = function() {
     if (sections) sections.hidden = true;
     if (menu) menu.hidden = false;
     const backButton = document.getElementById("menuBackButton");
-    if (backButton) backButton.hidden = true;
+    if (backButton) { backButton.disabled = true; backButton.title = "You are on Home"; }
     const toolbar = document.getElementById("keyToolsToolbar");
     if (toolbar) toolbar.dataset.view = "menu";
 };
@@ -310,10 +310,18 @@ window.generateKeysReg = function() {
 
 
 async function runAll() {
-  window.generateKeysReg();
-  await deriveFromRootHD();
-  await hashRootChain();
-  await window.packKeys();
+  window.clearKeyToolsMessage();
+  try {
+    window.generateKeysReg();
+    await deriveFromRootHD();
+    await hashRootChain();
+    await window.packKeys();
+    if (document.getElementById("packedOutput").textContent.trim()) {
+      window.openKeyBackupDialog();
+    }
+  } catch (_) {
+    window.showKeyToolsMessage("Key generation failed. Please try again.");
+  }
 }
 
 async function deriveAll() {
@@ -698,3 +706,52 @@ window.printKeyBackup = function() {
     });
     window.print();
 };
+
+
+/* In-app backup reminder. Only show after successfully generating keys or when requested. */
+let backupDialogPreviousFocus = null;
+window.closeKeyBackupDialog = function() {
+    const layer = document.getElementById("keyBackupDialog");
+    if (!layer || layer.hidden) return;
+    layer.hidden = true;
+    if (backupDialogPreviousFocus && backupDialogPreviousFocus.isConnected) {
+        backupDialogPreviousFocus.focus();
+    }
+    backupDialogPreviousFocus = null;
+};
+window.openKeyBackupDialog = function() {
+    // Validate before opening so no empty or incomplete backup is offered.
+    const backup = collectKeyBackup();
+    if (!backup) return;
+    const layer = document.getElementById("keyBackupDialog");
+    if (!layer) return;
+    backupDialogPreviousFocus = document.activeElement;
+    layer.hidden = false;
+    document.getElementById("backupDownloadAction").focus();
+};
+document.getElementById("backupDownloadAction").addEventListener("click", () => {
+    window.exportKeyBackup();
+    window.closeKeyBackupDialog();
+});
+document.getElementById("backupPrintAction").addEventListener("click", () => {
+    window.printKeyBackup();
+    window.closeKeyBackupDialog();
+});
+document.getElementById("backupCloseAction").addEventListener("click", window.closeKeyBackupDialog);
+document.getElementById("keyBackupDialog").addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+        event.preventDefault();
+        window.closeKeyBackupDialog();
+    }
+    if (event.key !== "Tab") return;
+    const buttons = [...document.querySelectorAll("#keyBackupDialog button:not(:disabled)")];
+    if (!buttons.length) return;
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
+});
