@@ -321,7 +321,7 @@ async function deriveAll() {
   const rootPriv = document.getElementById("privateKeyReg").value.trim();
 
   if (!rootPriv) {
-    window.showKeyToolsMessage("Enter a root private key, or generate a new key pair first.");
+    window.showKeyToolsMessage("Enter or generate a new key pair first.");
     document.getElementById("privateKeyReg").focus();
     return;
   }
