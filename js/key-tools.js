@@ -97,18 +97,18 @@ function updateNetworkStatus() {
 
     if (typeof navigator.onLine !== 'boolean') {
         indicator.dataset.status = 'unknown';
-        label.textContent = 'Connection status unknown';
+        label.textContent = 'Unknown';
         indicator.title = 'This browser does not expose a reliable network status.';
         return;
     }
 
     if (navigator.onLine) {
         indicator.dataset.status = 'online';
-        label.textContent = 'Online — network may be reachable';
+        label.textContent = 'Online';
         indicator.title = 'The browser reports a network connection. This does not guarantee Internet access. Key Tools remains usable; you may choose to disconnect before handling keys.';
     } else {
         indicator.dataset.status = 'offline';
-        label.textContent = 'Offline — browser reports no network';
+        label.textContent = 'Offline';
         indicator.title = 'The browser reports no network connection. This is a browser-level hint, not a security guarantee.';
     }
 }
@@ -123,8 +123,10 @@ document.querySelectorAll(".menu-item").forEach(item => {
     item.addEventListener("click", () => {
         const target = item.dataset.target;
 
-        // hide menu
+        // Enter the selected operation; show the back button only inside a section.
         document.getElementById("menu").style.display = "none";
+        const backButton = document.getElementById("menuBackButton");
+        if (backButton) backButton.hidden = false;
 
         // show sections container
         document.getElementById("sections").style.display = "flex";
@@ -153,6 +155,8 @@ toggleBtn.addEventListener('click', () => {
 window.goBack = function() {
     document.getElementById("sections").style.display = "none";
     document.getElementById("menu").style.display = "flex";
+    const backButton = document.getElementById("menuBackButton");
+    if (backButton) backButton.hidden = true;
 };
 
 function resetIframeState() {
