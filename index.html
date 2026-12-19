@@ -100,6 +100,15 @@
 </div>
 </div>
 
+<div class="key-backup-actions" aria-label="Export generated keys">
+  <p class="key-backup-warning">Backup contains private keys. Save or print it only somewhere you control.</p>
+  <div class="tab-container key-backup-buttons">
+    <button type="button" class="gen-btn" onclick="exportKeyBackup()">Download Backup</button>
+    <button type="button" class="gen-btn" onclick="printKeyBackup()">Print / Save PDF</button>
+  </div>
+</div>
+<section id="keyBackupPrint" class="key-backup-print" aria-label="Key backup print document"></section>
+
     </div>
 
     <!-- Sign Challenge Section -->
