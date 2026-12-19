@@ -815,3 +815,26 @@ body::-webkit-scrollbar-thumb:hover,
 .middle-container-alt::-webkit-scrollbar-thumb:hover {
   background: #666666 !important;
 }
+
+
+/* Accessible, non-modal inline validation and operation feedback. */
+.key-tools-message {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid #d9a0a0;
+  border-left: 4px solid #b83a3a;
+  border-radius: 7px;
+  background: #fff5f5;
+  color: #762525;
+  font: 14px/1.45 Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.key-tools-message[hidden] { display: none !important; }
+.key-tools-message[data-type="success"] {
+  border-color: #9ac8a7;
+  border-left-color: #278348;
+  background: #f1faf3;
+  color: #205c35;
+}
