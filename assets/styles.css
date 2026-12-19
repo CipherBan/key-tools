@@ -820,7 +820,7 @@ body::-webkit-scrollbar-thumb:hover,
 /* Accessible, non-modal inline validation and operation feedback. */
 .key-tools-message {
   display: block;
-  width: 100%;
+  width: max-content;
   margin: 0 0 8px;
   padding: 10px 12px;
   border: 1px solid #d9a0a0;
@@ -876,17 +876,3 @@ body::-webkit-scrollbar-thumb:hover,
     font-weight:bold;
   }
 }
-
-
-/* Keep validation messages compact while allowing long messages to wrap safely. */
-#keyToolsMessage,
-.key-tools-message {
-  display: inline-block;
-  width: max-content;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#keyToolsMessage[hidden], .key-tools-message[hidden] { display:none!important; }
