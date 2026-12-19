@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Generate Keys using CryptoJS and Elliptic</title>
     <link rel="icon" href="/images/50x50/10-10.ico.png" type="image/x-icon">
     <link rel="stylesheet" href="assets/styles.css">
@@ -14,7 +14,7 @@
 <body data-page-type="iframe">
 <main class="middle-container-alt class-sig json-fields">
 
-<div class="tab-container key-tools-topbar" style="gap:0;">
+<div class="tab-container key-tools-topbar" id="keyToolsToolbar" data-view="menu">
   <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden aria-label="Back to main menu">← Back to menu</button>
   <div id="networkStatus" class="network-status" role="status" aria-live="polite" data-status="unknown" title="Browser network status is a hint, not a guarantee of Internet access">
     <span class="network-led" aria-hidden="true"></span>
@@ -28,12 +28,12 @@
 </div>
 <!-- <h3>Warning! Make sure the network is off and generate keys offline.</h3> -->
 
-<div class="menu-list-wrap" id="menu">
-    <div class="menu-item" data-target="generate-section">Generate Key Pair</div>
-    <div class="menu-item" data-target="sign-section">Sign Challenge</div>
-    <div class="menu-item" data-target="recover-section">Recover</div>
-    <div class="menu-item" data-target="child-section">Sign child</div>
-</div>
+<section class="menu-list-wrap" id="menu" aria-label="Key Tools operations">
+    <button class="menu-item" type="button" data-target="generate-section"><span class="menu-item-copy"><strong>Generate Key Pair</strong><small>Create a root key pair and derive profile and channel keys.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
+    <button class="menu-item" type="button" data-target="sign-section"><span class="menu-item-copy"><strong>Sign Challenge</strong><small>Sign an authentication challenge with a private key.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
+    <button class="menu-item" type="button" data-target="recover-section"><span class="menu-item-copy"><strong>Recover Secret</strong><small>Recover a secret using a private key and recovery token.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
+    <button class="menu-item" type="button" data-target="child-section"><span class="menu-item-copy"><strong>Sign Child / Delete Challenge</strong><small>Sign the child-account or deletion challenge.</small></span><span class="menu-item-arrow" aria-hidden="true">›</span></button>
+</section>
 
 <div class="section-list-wrap" id="sections" style="display:none;">
     <!-- Key Generation Section -->
