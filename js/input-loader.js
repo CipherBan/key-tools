@@ -165,9 +165,19 @@ fileInput.addEventListener("change", function() {
     reader.onload = function(e) {
         try {
             const data = JSON.parse(e.target.result);
-            if (!Array.isArray(data)) throw new Error("JSON must contain an array");
+            if (data === null || typeof data !== "object") {
+                throw new Error("JSON root must be an object or array");
+            }
 
-            records = data;
+            // Accept both arrays of records and a standalone exported backup.
+            // Flatten each leaf into a searchable path (e.g. keys.rootPrivateKey).
+            const source = Array.isArray(data) ? data : [data];
+            records = source.map((record, index) => ({
+                title: record && typeof record === "object" && !Array.isArray(record)
+                    ? String(record.name || record.id || "Record " + (index + 1))
+                    : "Record " + (index + 1),
+                values: flattenJsonLeaves(record)
+            }));
             buildProperties();
             uploadButton.textContent = "File Loaded";
         } catch(error) {
@@ -187,22 +197,37 @@ fileInput.addEventListener("change", function() {
     reader.readAsText(file);
 });
 
-// DETECT JSON PROPERTIES
+// INDEX PRIMITIVE VALUES AT ANY NESTING DEPTH.
+// Dot-separated paths represent nested objects; [index] represents array positions.
+// This preserves the exported backup format without converting it or changing keys.
+function flattenJsonLeaves(root) {
+    const result = Object.create(null);
+    const visit = (value, path, depth) => {
+        if (depth > 24) return; // Bound recursion for unusually deep untrusted files.
+        if (value === null || typeof value !== "object") {
+            if (path) result[path] = value === null ? "null" : String(value);
+            return;
+        }
+        const entries = Object.entries(value);
+        for (const [key, child] of entries) {
+            const childPath = Array.isArray(value)
+                ? path + "[" + key + "]"
+                : path ? path + "." + key : key;
+            visit(child, childPath, depth + 1);
+        }
+    };
+    visit(root, "", 0);
+    return result;
+}
 
+// DETECT JSON PROPERTIES
 function buildProperties() {
     const properties = new Set();
-
     records.forEach(record => {
-        if (record && typeof record === "object" && !Array.isArray(record)) {
-            Object.keys(record).forEach(key => properties.add(key));
-        }
+        Object.keys(record.values).forEach(path => properties.add(path));
     });
-
     jsonType.replaceChildren(new Option("Select property", ""));
-
-    properties.forEach(property => {
-        jsonType.add(new Option(property, property));
-    });
+    [...properties].sort().forEach(path => jsonType.add(new Option(path, path)));
 }
 
 // LOAD BUTTON
@@ -292,14 +317,10 @@ function displayResults(query) {
     query = query.toLowerCase().trim();
 
     const matches = records.filter(record => {
-        const value = record[currentProperty];
-        const name = record.name || record.id || "";
-
-        return value !== undefined && value !== null &&
-            (
-                String(value).toLowerCase().includes(query) ||
-                String(name).toLowerCase().includes(query)
-            );
+        const value = record.values[currentProperty];
+        return value !== undefined &&
+            (value.toLowerCase().includes(query) ||
+             record.title.toLowerCase().includes(query));
     });
 
     matches.slice(0, 200).forEach(record => {
@@ -307,15 +328,15 @@ function displayResults(query) {
         item.className = "json-result";
 
         const title = document.createElement("strong");
-        title.textContent = record.name || record.id || "Record";
+        title.textContent = record.title;
 
         const detail = document.createElement("small");
-        detail.textContent = String(record[currentProperty]);
+        detail.textContent = record.values[currentProperty];
 
         item.append(title, detail);
 
         item.addEventListener("click", function() {
-            insertValue(record[currentProperty]);
+            insertValue(record.values[currentProperty]);
         });
 
         searchResults.appendChild(item);
