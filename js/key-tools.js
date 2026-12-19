@@ -1,12 +1,34 @@
 (function() {
 
+// Non-modal feedback: keep validation and operation errors inside the app.
+window.showKeyToolsMessage = function(message, type = "error") {
+    const region = document.getElementById("keyToolsMessage");
+    if (!region) return;
+    region.textContent = message;
+    region.dataset.type = type;
+    region.hidden = false;
+};
+window.clearKeyToolsMessage = function() {
+    const region = document.getElementById("keyToolsMessage");
+    if (region) {
+        region.textContent = "";
+        region.hidden = true;
+    }
+};
+document.addEventListener("input", function(event) {
+    if (event.target && event.target.id === "privateKeyReg") {
+        window.clearKeyToolsMessage();
+    }
+});
+
+
 window.recoverSecret = function () {
 
     const privateKeyHex = document.getElementById("inputPrivateKey").value.trim();
     const tokenRaw = document.querySelector(".recoveryOutput").value.trim();
 
     if (!privateKeyHex || !tokenRaw) {
-        alert("Missing private key or recovery token.");
+        window.showKeyToolsMessage("Enter both the private key and recovery token.");
         return;
     }
 
@@ -40,7 +62,7 @@ window.recoverSecret = function () {
         alert("Recovered Passphrase: " + message + "\nRecovered Salt: " + salt);
 
     } catch (err) {
-        alert("Secret recovery failed: " + err.message);
+        window.showKeyToolsMessage("Recovery failed. Check the private key and recovery token.");
     }
 };
 
@@ -222,7 +244,7 @@ function copyToClipboard(elementId) {
       showCopiedMessage('Copied to clipboard');
     })
     .catch(error => {
-      alert('Failed to copy text: ' + error);
+      window.showKeyToolsMessage('Could not copy this text. Select and copy it manually.');
     });
 }
 
@@ -295,16 +317,35 @@ async function runAll() {
 }
 
 async function deriveAll() {
-  await deriveFromRootHD();
-  await deriveRoot();
-  await hashRootChain();
-  await window.packKeys();
+  window.clearKeyToolsMessage();
+  const rootPriv = document.getElementById("privateKeyReg").value.trim();
+
+  if (!rootPriv) {
+    window.showKeyToolsMessage("Enter a root private key, or generate a new key pair first.");
+    document.getElementById("privateKeyReg").focus();
+    return;
+  }
+  if (!/^[0-9a-fA-F]{64}$/.test(rootPriv)) {
+    window.showKeyToolsMessage("The root private key must be exactly 64 hexadecimal characters.");
+    document.getElementById("privateKeyReg").focus();
+    return;
+  }
+  try {
+    ec.keyFromPrivate(rootPriv, "hex");
+    await deriveFromRootHD();
+    deriveRoot();
+    hashRootChain();
+    await window.packKeys();
+    window.clearKeyToolsMessage();
+  } catch (error) {
+    window.showKeyToolsMessage("Could not derive keys. Check that the root private key is valid.");
+  }
 }
 
 /* ROOT */
 function deriveRoot(){
 const rootPriv=document.getElementById("privateKeyReg").value.trim();
-if(!rootPriv){alert("enter root priv");return;}
+if(!rootPriv){window.showKeyToolsMessage("Enter a root private key before deriving keys.");return;}
 const key=ec.keyFromPrivate(rootPriv);
 document.getElementById("publicKeyReg").textContent=key.getPublic().encode("hex",false);
 }
@@ -474,7 +515,7 @@ window.packKeys = async function(){
   const channelPub = document.getElementById("channelPub").textContent.trim();
 
   if(!rootChainHash || rootChainHash.length !== 16){
-    alert("Invalid root chain hash");
+    window.showKeyToolsMessage("The root chain hash is invalid.");
     return;
   }
 
