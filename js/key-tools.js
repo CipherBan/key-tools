@@ -593,3 +593,108 @@ window.signDeleteChallenge = function () {
         document.getElementById("errorMsg").style.display = "block";
     }
 };
+
+
+/* Explicit user-triggered key backup export. Local-only; no network transfer. */
+function collectKeyBackup() {
+    const read = (id) => {
+        const node = document.getElementById(id);
+        return node ? (("value" in node ? node.value : node.textContent) || "").trim() : "";
+    };
+    const rootPrivate = read("privateKeyReg");
+    if (!rootPrivate) {
+        window.showKeyToolsMessage("There is no root private key to export. Generate or enter a key first.");
+        return null;
+    }
+    if (!/^[0-9a-fA-F]{64}$/.test(rootPrivate)) {
+        window.showKeyToolsMessage("The root private key must be exactly 64 hexadecimal characters.");
+        return null;
+    }
+    try { new elliptic.ec("secp256k1").keyFromPrivate(rootPrivate, "hex"); }
+    catch (_) {
+        window.showKeyToolsMessage("The root private key is outside the valid secp256k1 range.");
+        return null;
+    }
+    const backup = {
+        format: "key-tools-backup",
+        version: 1,
+        createdAt: new Date().toISOString(),
+        warning: "Contains sensitive private keys. Store securely and never share.",
+        keys: {
+            rootPrivateKey: rootPrivate,
+            rootPublicKey: read("publicKeyReg"),
+            packedKeys: read("packedOutput"),
+            profilePrivateKey: read("profilePriv"),
+            profilePublicKey: read("profilePub"),
+            channelPrivateKey: read("channelPriv"),
+            channelPublicKey: read("channelPub"),
+            rootChain: read("rootChainAll"),
+            rootChainHash: read("rootChainHash")
+        }
+    };
+    if (!backup.keys.rootPublicKey || !backup.keys.packedKeys) {
+        window.showKeyToolsMessage("Generate and derive keys before exporting a complete backup.");
+        return null;
+    }
+    return backup;
+}
+
+window.exportKeyBackup = function() {
+    window.clearKeyToolsMessage();
+    const backup = collectKeyBackup();
+    if (!backup) return;
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "key-tools-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    window.showKeyToolsMessage("Backup downloaded. It contains private keys; store it securely.", "success");
+};
+
+window.printKeyBackup = function() {
+    window.clearKeyToolsMessage();
+    const backup = collectKeyBackup();
+    if (!backup) return;
+    const panel = document.getElementById("keyBackupPrint");
+    if (!panel) {
+        window.showKeyToolsMessage("The print document area is missing. Reload the application.");
+        return;
+    }
+    panel.replaceChildren();
+    const heading = document.createElement("h1");
+    heading.textContent = "Key Tools — Key Backup";
+    panel.appendChild(heading);
+    const warning = document.createElement("p");
+    warning.className = "print-warning";
+    warning.textContent = "CONFIDENTIAL — This document contains private keys. Keep it secure and never share it.";
+    panel.appendChild(warning);
+    const created = document.createElement("p");
+    created.textContent = "Created: " + backup.createdAt;
+    panel.appendChild(created);
+    const labels = [
+        ["Root Private Key", backup.keys.rootPrivateKey],
+        ["Root Public Key", backup.keys.rootPublicKey],
+        ["Packed Keys", backup.keys.packedKeys],
+        ["Profile Private Key", backup.keys.profilePrivateKey],
+        ["Profile Public Key", backup.keys.profilePublicKey],
+        ["Channel Private Key", backup.keys.channelPrivateKey],
+        ["Channel Public Key", backup.keys.channelPublicKey],
+        ["Root Chain", backup.keys.rootChain],
+        ["Root Chain Hash", backup.keys.rootChainHash]
+    ];
+    labels.forEach(([label, value]) => {
+        if (!value) return;
+        const section = document.createElement("section");
+        const title = document.createElement("h2");
+        title.textContent = label;
+        const content = document.createElement("pre");
+        content.textContent = value;
+        section.append(title, content);
+        panel.appendChild(section);
+    });
+    window.print();
+};
