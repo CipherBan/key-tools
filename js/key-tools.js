@@ -125,13 +125,15 @@ document.querySelectorAll(".menu-item").forEach(item => {
         const toolbar = document.getElementById("keyToolsToolbar");
 
         // Enter one operation and update the toolbar's explicit layout state.
-        document.getElementById("menu").style.display = "none";
+        const menu = document.getElementById("menu");
+        const sections = document.getElementById("sections");
+        if (menu) menu.hidden = true;
+        if (sections) sections.hidden = false;
         const backButton = document.getElementById("menuBackButton");
         if (backButton) backButton.hidden = false;
         if (toolbar) toolbar.dataset.view = "section";
 
         // show sections container
-        document.getElementById("sections").style.display = "flex";
 
         // hide all sections
         document.querySelectorAll(".section").forEach(sec => {
@@ -155,8 +157,10 @@ toggleBtn.addEventListener('click', () => {
 
 // go back to menu
 window.goBack = function() {
-    document.getElementById("sections").style.display = "none";
-    document.getElementById("menu").style.display = "flex";
+    const sections = document.getElementById("sections");
+    const menu = document.getElementById("menu");
+    if (sections) sections.hidden = true;
+    if (menu) menu.hidden = false;
     const backButton = document.getElementById("menuBackButton");
     if (backButton) backButton.hidden = true;
     const toolbar = document.getElementById("keyToolsToolbar");
