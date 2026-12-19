@@ -725,3 +725,57 @@ html, body, .middle-container-alt {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+
+/* Short-viewport scrolling fix: document owns vertical scrolling.
+   Keep the toolbar sticky; never clip key derivation or expanded outputs. */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: auto !important;
+}
+body {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  -ms-overflow-style: auto !important;
+}
+body::-webkit-scrollbar,
+html::-webkit-scrollbar,
+.middle-container-alt::-webkit-scrollbar {
+  display: initial !important;
+  width: 8px;
+}
+.middle-container-alt {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  padding-bottom: max(28px, env(safe-area-inset-bottom)) !important;
+}
+.middle-container-alt #keyToolsToolbar {
+  position: sticky !important;
+  top: 0 !important;
+  flex: 0 0 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+}
+.middle-container-alt #sections,
+.middle-container-alt #sections > .section,
+.middle-container-alt #key-infoReg,
+.middle-container-alt .block-reg {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
