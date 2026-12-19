@@ -365,30 +365,60 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   .middle-container-alt .gen-btn { flex-basis: 100%; }
 }
 
-/* Print only the explicit backup document, never the surrounding UI. */
+/* Compact A4/Letter backup. Grid and wrapped values keep nine keys on one page
+   under normal browser print scaling; users can choose landscape/scaling if needed. */
 @media print {
-  @page { margin: 14mm; }
+  @page { size: auto; margin: 9mm; }
   html, body { width: 100%; height: auto; overflow: visible; background: #fff; }
   body * { visibility: hidden; }
   #keyBackupPrint, #keyBackupPrint * { visibility: visible; }
   #keyBackupPrint {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 5mm;
+    row-gap: 2.5mm;
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
+    margin: 0;
+    padding: 0;
     color: #111;
     background: #fff;
-    font: 11pt/1.45 Arial, sans-serif;
+    font: 9pt/1.2 Arial, sans-serif;
   }
-  #keyBackupPrint h1 { font-size: 20pt; margin: 0 0 8mm; }
-  #keyBackupPrint h2 { font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; }
+  #keyBackupPrint > h1,
+  #keyBackupPrint > p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #keyBackupPrint h1 { font-size: 15pt; line-height: 1.2; }
+  #keyBackupPrint .print-warning {
+    padding: 2mm;
+    border: 1px solid #9b2222;
+    font-weight: 700;
+    font-size: 8.5pt;
+  }
+  #keyBackupPrint > section {
+    min-width: 0;
+    margin: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #keyBackupPrint h2 {
+    margin: 0 0 1mm;
+    font-size: 9pt;
+    line-height: 1.2;
+    break-after: avoid;
+  }
   #keyBackupPrint pre {
-    padding: 3mm;
+    margin: 0;
+    padding: 2mm;
     border: 1px solid #bbb;
+    border-radius: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: break-all;
-    font: 9pt/1.4 monospace;
+    font: 8pt/1.2 monospace;
   }
-  #keyBackupPrint .print-warning { padding: 3mm; border: 2px solid #9b2222; font-weight: 700; }
 }
