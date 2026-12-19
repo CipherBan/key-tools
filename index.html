@@ -15,7 +15,7 @@
 <main class="middle-container-alt class-sig json-fields">
 
 <div class="tab-container key-tools-topbar" style="gap:0;">
-  <button class="tab" onclick="goBack()">&#9776; Menu List</button>
+  <button class="tab menu-back-button" id="menuBackButton" type="button" onclick="goBack()" hidden aria-label="Back to main menu">← Back to menu</button>
   <div id="networkStatus" class="network-status" role="status" aria-live="polite" data-status="unknown" title="Browser network status is a hint, not a guarantee of Internet access">
     <span class="network-led" aria-hidden="true"></span>
     <span class="network-status-label">Checking connection…</span>
