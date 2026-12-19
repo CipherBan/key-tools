@@ -14,8 +14,12 @@
 <body data-page-type="iframe">
 <main class="middle-container-alt class-sig json-fields">
 
-<div class="tab-container" style="gap:0;">
+<div class="tab-container key-tools-topbar" style="gap:0;">
   <button class="tab" onclick="goBack()">&#9776; Menu List</button>
+  <div id="networkStatus" class="network-status" role="status" aria-live="polite" data-status="unknown" title="Browser network status is a hint, not a guarantee of Internet access">
+    <span class="network-led" aria-hidden="true"></span>
+    <span class="network-status-label">Checking connection…</span>
+  </div>
   <div class="tab-row-btn">
     <label for="jsonFile" id="jsonUploadButton">Load File</label>
     <input type="file" id="jsonFile" accept=".json">
