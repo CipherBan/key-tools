@@ -59,7 +59,7 @@ window.recoverSecret = function () {
         document.getElementById("recoveredSecret").textContent =
             "Passphrase: " + message + " | Salt: " + salt;
 
-        alert("Recovered Passphrase: " + message + "\nRecovered Salt: " + salt);
+        window.showKeyToolsMessage("Secret recovered. View the result below.", "success");
 
     } catch (err) {
         window.showKeyToolsMessage("Recovery failed. Check the private key and recovery token.");
@@ -353,7 +353,7 @@ document.getElementById("publicKeyReg").textContent=key.getPublic().encode("hex"
 /* DERIVE PROFILE + CHANNEL */
 function deriveFromRootHD(){
   const rootPriv=document.getElementById("privateKeyReg").value.trim();
-  if(!rootPriv){alert("enter root priv");return;}
+  if (!rootPriv) { window.showKeyToolsMessage("Enter a root private key before deriving keys."); return; }
 
   const rootKey=ec.keyFromPrivate(rootPriv);
   const rootPub=rootKey.getPublic().encode("hex",true);
@@ -399,7 +399,7 @@ function deriveFromRootHD(){
 /* ROOT CHAIN HASH */
 function hashRootChain(){
   const rootPriv = document.getElementById("privateKeyReg").value.trim();
-  if(!rootPriv){alert("enter root priv");return;}
+  if (!rootPriv) { window.showKeyToolsMessage("Enter a root private key before deriving keys."); return; }
 
   const rootChain = hmacSha256Hex(rootPriv,"chain");
 
