@@ -7,6 +7,7 @@
   --page-padding: 12px;
   --border-color: #dedede;
   --text-color: #222;
+  --control-radius: 7px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html {
@@ -89,17 +90,17 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   padding: 0 5px;
   overflow: hidden;
   border: 1px solid var(--border-color);
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   background: #fff;
   color: var(--text-color);
   font-size: 13px;
   line-height: 1;
   white-space: nowrap;
 }
-.key-tools-topbar .menu-back-button[hidden] {
-  display: flex;
-  visibility: hidden;
-  pointer-events: none;
+.key-tools-topbar .menu-back-button:disabled {
+  cursor: default;
+  opacity: .45;
+  background: #f5f5f5;
 }
 .key-tools-topbar .network-status-label {
   min-width: 0;
@@ -159,7 +160,7 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   padding: 10px 12px;
   border: 1px solid #d9a0a0;
   border-left: 4px solid #b83a3a;
-  border-radius: 7px;
+  border-radius: var(--control-radius);
   color: #762525;
   background: #fff5f5;
   font: 14px/1.45 Arial, sans-serif;
@@ -192,7 +193,7 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   min-height: 82px;
   padding: 15px 16px;
   border: 1px solid var(--border-color);
-  border-radius: 9px;
+  border-radius: var(--control-radius);
   background: #fff;
   color: var(--text-color);
   text-align: left;
@@ -225,7 +226,7 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 #key-infoReg { display: flex; flex-direction: column; width: 100%; min-width: 0; gap: 10px; }
-.block-reg { width: 100%; min-width: 0; padding: 9px; margin-bottom: 10px; border: 1px solid #ccc; }
+.block-reg { width: 100%; min-width: 0; padding: 9px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: var(--control-radius); }
 .header-reg { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
 .block-reg p, .header-reg p { margin: 0; font-size: 12px; }
 .header-reg button { font-size: 12px; border: none; background: none; cursor: pointer; }
@@ -243,7 +244,7 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   min-width: 0;
   padding: 9px;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: var(--control-radius);
   background: #fafafa;
   color: #000;
   font-size: 16px;
@@ -264,21 +265,91 @@ button:focus-visible, label:focus-visible, textarea:focus-visible {
   padding: 10px 14px;
   background: #fbfbfb;
   border: 1px solid #ccc;
-  border-radius: 5px;
+  border-radius: var(--control-radius);
   color: #222;
   font-size: 14px;
   font-weight: 600;
 }
 .middle-container-alt .gen-btn:hover { background: #f0f1f3; }
-.tab-extra { display: none; width: 100%; }
-.tab-extra.active { display: block; }
+.tab-extra { display: block; width: 100%; }
+.tab-extra[hidden] { display: none; }
 .disabled { pointer-events: none; opacity: .5; }
 
-/* User-triggered export actions. */
-.key-backup-actions { width: 100%; margin: 18px 0 24px; }
-.key-backup-warning { margin: 0 0 8px; color: #8a4b12; font-size: 13px; line-height: 1.45; }
-.key-backup-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.key-backup-buttons .gen-btn { flex: 1 1 180px; }
+/* Consistent detail toggle and primary actions. */
+.middle-container-alt .primary-action {
+  background: #171717;
+  color: #fff;
+  border-color: #171717;
+}
+.middle-container-alt .primary-action:hover { background: #333; }
+.details-toggle {
+  align-self: flex-end;
+  margin: 8px 0;
+  padding: 9px 14px;
+  min-height: 40px;
+  border: 1px solid #ccc;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: #222;
+  font-size: 14px;
+}
+.details-toggle:hover { background: #f3f4f6; }
+
+/* Centered, in-app backup prompt after successful key generation. */
+.backup-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, .55);
+}
+.backup-dialog-backdrop[hidden] { display: none; }
+.backup-dialog {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid #bbb;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: #222;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .2);
+}
+.backup-dialog h2 { margin: 0 0 12px; font-size: 21px; }
+.backup-dialog p { margin: 0 0 14px; line-height: 1.5; font-size: 14px; }
+.backup-dialog-warning {
+  padding: 12px;
+  border: 1px solid #d9a0a0;
+  border-radius: var(--control-radius);
+  background: #fff5f5;
+  color: #762525;
+}
+.backup-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.backup-dialog-actions .gen-btn {
+  flex: 1 1 150px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: var(--control-radius);
+  background: #fff;
+  color: #222;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.backup-dialog-actions .primary-action {
+  flex-basis: 100%;
+  background: #171717;
+  border-color: #171717;
+  color: #fff;
+}
+.backup-dialog-actions .primary-action:hover { background: #333; }
+.backup-dialog-actions .gen-btn:not(.primary-action):hover { background: #eee; }
 .key-backup-print { display: none; }
 
 /* Narrow iframe and mobile portrait, independent of physical device type. */
