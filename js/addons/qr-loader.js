@@ -290,6 +290,14 @@
         }
       }
       if (!header) {
+        // Reuse an existing header when this block contains just one QR field
+        // (e.g. packedOutput has a hidden Pack Keys button between header
+        // and output). Never share a header across multiple QR fields.
+        const siblings = Array.from(block.querySelectorAll("[id]"))
+          .filter(node => node !== el && Object.prototype.hasOwnProperty.call(policy.fields, node.id));
+        if (siblings.length === 0) header = block.querySelector(".header-reg");
+      }
+      if (!header) {
         // The safe fallback is a dedicated header, never an unlabelled button.
         header = document.createElement("div");
         header.className = "header-reg";
