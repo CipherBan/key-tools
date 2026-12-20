@@ -8,6 +8,8 @@
     packedOutput: { action: "generate", label: "Packed public keys" },
     profilePub: { action: "generate", label: "Profile public key" },
     channelPub: { action: "generate", label: "Channel public key" },
+    rootChainAll: { action: "generate", label: "Root chain", sensitive: true },
+    rootChainHash: { action: "generate", label: "Root chain hash" },
     signatureOutput: { action: "generate", label: "Authentication signature" },
     proveOutput: { action: "generate", label: "Child/delete signature" },
     challenge: { action: "scan", label: "Authentication challenge" },
@@ -43,6 +45,7 @@
       for (const secretId of secretIds) {
         const element = document.getElementById(secretId);
         const secret = element && (typeof element.value === "string" ? element.value : element.textContent);
+        if (secretId === id && rule.sensitive) continue; // Explicitly allowed only after in-app confirmation.
         if (secret && secret.trim().length >= 12 && value.includes(secret.trim())) {
           return { ok: false, reason: "Content matches sensitive material on this device. QR transfer blocked." };
         }
