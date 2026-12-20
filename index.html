@@ -10,6 +10,7 @@
   <script src="js/crypto-js.js" defer></script>
   <script src="js/input-loader.js" defer></script>
   <script src="js/key-tools.js" defer></script>
+  <script src="js/addons/qr-bootstrap.js" defer></script>
 </head>
 <body data-page-type="iframe">
 <main class="middle-container-alt class-sig json-fields">
@@ -24,6 +25,7 @@
     <label for="jsonFile" id="jsonUploadButton" title="Load JSON file">Load file</label>
     <input type="file" id="jsonFile" accept=".json">
   </div>
+  <button class="tab" id="qrToolsButton" type="button" title="Enable optional offline QR tools">QR</button>
   <button class="tab" id="resetButtonReg" type="button" title="Reset fields">Reset</button>
 </div>
 <div id="keyToolsMessage" class="key-tools-message" role="status" aria-live="polite" hidden></div>
@@ -143,7 +145,7 @@
 
       <div class="block-reg">
         <p style="margin-bottom:4px;">Recovery Token:</p>
-        <textarea class="recoveryOutput unclickable" style="min-height:110px;"></textarea>
+        <textarea id="recoveryOutput" class="recoveryOutput unclickable" style="min-height:110px;"></textarea>
       </div>
 
       <div class="block-reg">
