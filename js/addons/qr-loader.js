@@ -44,7 +44,7 @@
 #keyQRPanel textarea { width:100%; min-height:88px; font:13px/1.4 monospace; padding:9px; resize:vertical; border:1px solid #bbb; border-radius:6px; background:#fafafa; }
 #keyQRPanel .key-qr-file { display:inline-flex; align-items:center; justify-content:center; border:1px solid #bbb; border-radius:6px; min-height:40px; padding:8px 12px; }
 #keyQRPanel .key-qr-field { overflow-wrap:anywhere; font-weight:bold; }
-.key-qr-field-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex-shrink:0; }\n.header-reg .key-qr-field-actions button, .key-qr-field-button { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:5px 10px; border:1px solid #ccc; border-radius:5px; background:#f7f7f7; color:#222; font:12px/1.2 Arial,sans-serif; white-space:nowrap; cursor:pointer; }\n.header-reg .key-qr-field-actions button:hover, .key-qr-field-button:hover { background:#e9e9e9; }\n.block-reg .header-reg:has(.key-qr-field-actions) { gap:10px; flex-wrap:wrap; }\n.block-reg .header-reg:has(.key-qr-field-actions) > p { flex:1 1 150px; }
+.key-qr-field-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex-shrink:0; }\n.header-reg .key-qr-field-actions button, .key-qr-field-button { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:5px 10px; border:1px solid #ccc; border-radius:5px; background:#f7f7f7; color:#222; font:12px/1.2 Arial,sans-serif; white-space:nowrap; cursor:pointer; }\n.header-reg .key-qr-field-actions button:hover, .key-qr-field-button:hover { background:#e9e9e9; }\n.block-reg .header-reg.key-qr-header { gap:10px; flex-wrap:wrap; }\n.block-reg .header-reg.key-qr-header > p { flex:1 1 150px; }
 @media(max-width:600px) { #keyQRBackdrop { padding:10px; } #keyQRPanel { padding:12px; height:95dvh; gap:8px; } #keyQRPanel button { min-height:42px; } #keyQRCanvasWrap { padding:5px; } #keyQRSizeTip { font-size:12px; } }\n@media(max-height:470px) { #keyQRBackdrop { padding:4px; } #keyQRPanel { height:calc(100dvh - 8px); padding:8px; gap:5px; } #keyQRBackdrop.is-generating #keyQRScroll > .key-qr-note { display:none; } #keyQRSizeTip { display:none; } }
 `;
   document.head.appendChild(css);
@@ -306,6 +306,7 @@
         header.appendChild(label);
         el.insertAdjacentElement("beforebegin", header);
       }
+      header.classList.add("key-qr-header");
       let actions = header.querySelector(".key-qr-field-actions");
       if (!actions) {
         actions = document.createElement("div");
