@@ -33,21 +33,19 @@
     if (value.length > maxLength) {
       return { ok: false, reason: "QR content is too long for safe single-code transfer." };
     }
-    if (forbidden.test(value)) {
-      return { ok: false, reason: "Possible private or password material detected. QR transfer blocked." };
-    }
-    // Also compare against sensitive values already present on this page.
-    for (const secretId of secretIds) {
-      const element = document.getElementById(secretId);
-      const secret = element && (typeof element.value === "string" ? element.value : element.textContent);
-      if (secret && secret.trim().length >= 12 && value.includes(secret.trim())) {
-        return { ok: false, reason: "Content matches sensitive material on this device. QR transfer blocked." };
+    // Only outbound generation is checked for secret-like content. Incoming QR
+    // data is untrusted text and may legitimately contain arbitrary JSON labels,
+    // punctuation and recovery token formats. Never rewrite scanned strings.
+    if (action === "generate") {
+      if (forbidden.test(value)) {
+        return { ok: false, reason: "Possible private or password material detected. QR transfer blocked." };
       }
-    }
-    if (id === "recoveryOutput" && action === "scan") {
-      // Preserve the existing two-part recovery token; do not rewrite or decode it.
-      if (!/^[0-9a-fA-F]{66,130}\.[A-Za-z0-9+/=]+$/.test(value)) {
-        return { ok: false, reason: "Recovery token must contain a public key, a dot, and encrypted data." };
+      for (const secretId of secretIds) {
+        const element = document.getElementById(secretId);
+        const secret = element && (typeof element.value === "string" ? element.value : element.textContent);
+        if (secret && secret.trim().length >= 12 && value.includes(secret.trim())) {
+          return { ok: false, reason: "Content matches sensitive material on this device. QR transfer blocked." };
+        }
       }
     }
     return { ok: true };
