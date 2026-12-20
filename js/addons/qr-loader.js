@@ -41,6 +41,7 @@
 #keyQRCanvasWrap[hidden] {display:none;}
 #keyQRSensitiveGate { border:1px solid #d6ba84; background:#fffbf1; border-radius:7px; padding:14px; display:flex; flex-direction:column; gap:10px; }
 #keyQRSensitiveGate[hidden] {display:none;}
+#keyQRDownloadActions[hidden], #keyQRSizeTip[hidden] {display:none;}
 #keyQRSensitiveGate p {margin:0; overflow-wrap:anywhere;}
 #keyQRSensitiveGate button {align-self:flex-start; border-color:#a57b37;}
 #keyQRCanvasWrap { display:flex; flex:1 1 auto; min-height:0; min-width:0; align-items:center; justify-content:center; width:100%; overflow:hidden; background:#fff; padding:8px; border:1px solid #ddd; border-radius:7px; }
