@@ -88,7 +88,7 @@
     $("keyQRStatus").dataset.error = String(error);
   };
   const inputValue = el => (typeof el.value === "string" ? el.value : el.textContent);
-  let active = null, camera = null, scanning = false, scanFrame = 0, lastFocus = null;
+  let active = null, camera = null, scanning = false, scanFrame = 0, lastFocus = null, generatedText = null;
   const decodeCanvas = document.createElement("canvas");
   const decodeContext = decodeCanvas.getContext("2d", { willReadFrequently: true });
 
@@ -111,6 +111,7 @@
     $("keyQRDecoded").value = "";
     $("keyQRImageFile").value = "";
     active = null;
+    generatedText = null;
     if (lastFocus && lastFocus.isConnected) lastFocus.focus();
   }
   function displayDecoded(text) {
@@ -201,6 +202,8 @@
     try {
       await loadLibrary("qrcode-generator.js", "qrcode");
       if (!active || active.id !== id) return;
+      // Upstream defaults to truncating UTF-16 code units. Use its UTF-8 encoder.
+      window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
       const qr = window.qrcode(0, "L");
       qr.addData(text, "Byte");
       qr.make();
@@ -217,6 +220,7 @@
       for (let y = 0; y < count; y++) for (let x = 0; x < count; x++) {
         if (qr.isDark(y, x)) context.fillRect((x + 4) * modulePixels, (y + 4) * modulePixels, modulePixels, modulePixels);
       }
+      generatedText = text;
       $("keyQRGenerateArea").hidden = false;
       status("QR ready (" + count + " × " + count + " modules, " + text.length + " characters).");
     } catch (error) {
@@ -234,6 +238,7 @@
     $("keyQRFieldName").textContent = rule.label;
     $("keyQRGenerateArea").hidden = true;
     $("keyQRScanArea").hidden = true;
+    generatedText = null;
     $("keyQRDecoded").value = "";
     $("keyQRInsert").disabled = true;
     status("");
@@ -294,8 +299,10 @@
   });
   $("keyQRDownload").addEventListener("click", () => {
     if (!active || active.action !== "generate" || $("keyQRGenerateArea").hidden) return;
-    const checked = policy.check(active.id, "generate", inputValue(active.element));
+    const currentText = inputValue(active.element);
+    const checked = policy.check(active.id, "generate", currentText);
     if (!checked.ok) { status(checked.reason, true); return; }
+    if (currentText !== generatedText) { status("This output changed. Reopen its QR button to generate an updated code.", true); return; }
     const url = $("keyQRCanvas").toDataURL("image/png");
     const link = document.createElement("a");
     link.href = url;
@@ -304,6 +311,7 @@
   });
 
   const open = () => {
+    stopCamera();
     addFieldButtons();
     // Toolbar is an activation switch, not a general-purpose secret encoder.
     status("Select a QR or Scan QR button beside an approved field.");
@@ -314,6 +322,7 @@
     $("keyQRScanArea").hidden = true;
     lastFocus = document.activeElement;
     active = null;
+    generatedText = null;
     $("keyQRClose").focus();
   };
   window.keyToolsQRAddon = Object.freeze({ open, openField });
