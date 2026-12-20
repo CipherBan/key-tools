@@ -1,0 +1,322 @@
+/* Optional, self-hosted QR interface. Loaded only after the user accepts the QR notice. */
+(function () {
+  "use strict";
+  if (window.keyToolsQRAddon) { window.keyToolsQRAddon.open(); return; }
+
+  const root = document.querySelector("main.json-fields");
+  const policy = window.keyToolsQRPolicy;
+  if (!root || !policy) throw new Error("QR validator is unavailable.");
+  const base = new URL("js/addons/", document.baseURI);
+  const loaded = new Map();
+  const loadLibrary = (name, globalName) => {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (!loaded.has(name)) {
+      loaded.set(name, new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = new URL(name, base).href;
+        script.onload = () => window[globalName] ? resolve(window[globalName]) : reject(new Error("Library not initialized: " + name));
+        script.onerror = () => reject(new Error("Could not load local file: " + name));
+        document.head.appendChild(script);
+      }).catch(error => { loaded.delete(name); throw error; }));
+    }
+    return loaded.get(name);
+  };
+
+  const css = document.createElement("style");
+  css.textContent = `
+#keyQRBackdrop { position:fixed; inset:0; z-index:100100; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.45); box-sizing:border-box; }
+#keyQRBackdrop.is-open { display:flex; }
+#keyQRPanel { width:100%; max-width:1000px; height:min(90dvh,950px); min-height:320px; padding:20px; border:1px solid #ccc; border-radius:8px; background:#fff; color:#222; display:flex; flex-direction:column; gap:12px; box-sizing:border-box; font:14px/1.5 Arial,sans-serif; }
+#keyQRPanel button, #keyQRPanel label { cursor:pointer; font:inherit; }
+#keyQRPanel button { border:1px solid #bbb; background:#fff; color:#222; border-radius:6px; min-height:40px; padding:8px 12px; }
+#keyQRPanel button:hover { background:#eee; }
+#keyQRPanel button:disabled { opacity:.55; cursor:default; }
+#keyQRHeader { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+#keyQRHeader h2 { margin:0; font-size:18px; }
+#keyQRScroll { overflow:auto; flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+#keyQRPanel .key-qr-actions { display:flex; flex-wrap:wrap; gap:8px; }
+#keyQRPanel .key-qr-note { margin:0; color:#555; font-size:13px; overflow-wrap:anywhere; }
+#keyQRStatus { margin:0; min-height:18px; font-size:13px; overflow-wrap:anywhere; }
+#keyQRStatus[data-error="true"] { color:#a32121; }
+#keyQRCanvasWrap { display:flex; align-items:center; justify-content:center; width:100%; overflow:auto; background:#fff; padding:10px; border:1px solid #ddd; border-radius:7px; }
+#keyQRCanvas { display:block; max-width:100%; width:auto; height:auto; image-rendering:pixelated; }
+#keyQRVideo { width:100%; max-height:48dvh; object-fit:contain; background:#111; border-radius:7px; }
+#keyQRPanel textarea { width:100%; min-height:88px; font:13px/1.4 monospace; padding:9px; resize:vertical; border:1px solid #bbb; border-radius:6px; background:#fafafa; }
+#keyQRPanel .key-qr-file { display:inline-flex; align-items:center; justify-content:center; border:1px solid #bbb; border-radius:6px; min-height:40px; padding:8px 12px; }
+#keyQRPanel .key-qr-field { overflow-wrap:anywhere; font-weight:bold; }
+.key-qr-field-button { margin-left:8px; }
+@media(max-width:600px) { #keyQRBackdrop { padding:10px; } #keyQRPanel { padding:12px; height:95dvh; } #keyQRPanel button { min-height:42px; } }
+`;
+  document.head.appendChild(css);
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "keyQRBackdrop";
+  backdrop.innerHTML = `
+    <section id="keyQRPanel" role="dialog" aria-modal="true" aria-labelledby="keyQRTitle" tabindex="-1">
+      <div id="keyQRHeader">
+        <h2 id="keyQRTitle">QR Tools</h2>
+        <button type="button" id="keyQRClose">Close</button>
+      </div>
+      <div id="keyQRScroll">
+        <p class="key-qr-note">Offline QR transfer. Private keys and recovered secrets are not available for QR export. A QR image is visible to anyone who can photograph it.</p>
+        <div class="key-qr-field" id="keyQRFieldName"></div>
+        <p id="keyQRStatus" role="status" aria-live="polite"></p>
+        <div id="keyQRGenerateArea" hidden>
+          <div id="keyQRCanvasWrap"><canvas id="keyQRCanvas"></canvas></div>
+          <p class="key-qr-note" id="keyQRSizeTip">Use a bright, large display. Long messages produce denser codes, which may be difficult for older 2 MP cameras and webcams. Move the devices closer or use image upload.</p>
+          <div class="key-qr-actions"><button type="button" id="keyQRDownload">Save QR PNG</button></div>
+        </div>
+        <div id="keyQRScanArea" hidden>
+          <div class="key-qr-actions">
+            <button type="button" id="keyQRStartCamera">Start camera</button>
+            <label class="key-qr-file" for="keyQRImageFile">Scan image file</label>
+            <input type="file" id="keyQRImageFile" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" hidden>
+          </div>
+          <video id="keyQRVideo" autoplay playsinline muted hidden></video>
+          <p class="key-qr-note">Camera requires browser permission and may not work from a local file or embedded iframe. Image upload works without a camera. Keep the code in focus and well-lit.</p>
+          <label for="keyQRDecoded">Decoded text — review before inserting:</label>
+          <textarea id="keyQRDecoded" readonly spellcheck="false"></textarea>
+          <div class="key-qr-actions"><button type="button" id="keyQRInsert" disabled>Insert into field</button><button type="button" id="keyQRStopCamera" disabled>Stop camera</button></div>
+        </div>
+      </div>
+    </section>`;
+  root.appendChild(backdrop);
+
+  const $ = id => backdrop.querySelector("#" + id);
+  const status = (message, error = false) => {
+    $("keyQRStatus").textContent = message;
+    $("keyQRStatus").dataset.error = String(error);
+  };
+  const inputValue = el => (typeof el.value === "string" ? el.value : el.textContent);
+  let active = null, camera = null, scanning = false, scanFrame = 0, lastFocus = null;
+  const decodeCanvas = document.createElement("canvas");
+  const decodeContext = decodeCanvas.getContext("2d", { willReadFrequently: true });
+
+  async function stopCamera() {
+    scanning = false;
+    if (scanFrame) cancelAnimationFrame(scanFrame);
+    scanFrame = 0;
+    if (camera) {
+      camera.getTracks().forEach(track => track.stop());
+      camera = null;
+    }
+    $("keyQRVideo").pause();
+    $("keyQRVideo").srcObject = null;
+    $("keyQRVideo").hidden = true;
+    $("keyQRStopCamera").disabled = true;
+  }
+  function close() {
+    stopCamera();
+    backdrop.classList.remove("is-open");
+    $("keyQRDecoded").value = "";
+    $("keyQRImageFile").value = "";
+    active = null;
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+  }
+  function displayDecoded(text) {
+    if (!active || active.action !== "scan") return;
+    const check = policy.check(active.id, "scan", text);
+    if (!check.ok) {
+      $("keyQRDecoded").value = "";
+      $("keyQRInsert").disabled = true;
+      status(check.reason, true);
+      return;
+    }
+    $("keyQRDecoded").value = text;
+    $("keyQRInsert").disabled = false;
+    status("QR decoded. Review the full text before inserting.");
+    stopCamera();
+  }
+  function decodePixels(width, height, draw) {
+    if (!decodeContext) throw new Error("Image decoding is unavailable on this browser.");
+    if (!width || !height) throw new Error("Image contains no pixels.");
+    const scale = Math.min(1, 1400 / Math.max(width, height));
+    decodeCanvas.width = Math.max(1, Math.floor(width * scale));
+    decodeCanvas.height = Math.max(1, Math.floor(height * scale));
+    decodeContext.drawImage(draw, 0, 0, decodeCanvas.width, decodeCanvas.height);
+    const data = decodeContext.getImageData(0, 0, decodeCanvas.width, decodeCanvas.height);
+    return window.jsQR(data.data, data.width, data.height, { inversionAttempts: "attemptBoth" });
+  }
+  async function cameraLoop() {
+    if (!scanning || !active) return;
+    const video = $("keyQRVideo");
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      try {
+        const result = decodePixels(video.videoWidth, video.videoHeight, video);
+        if (result) { displayDecoded(result.data); return; }
+      } catch (error) { status("Camera frame could not be decoded.", true); }
+    }
+    if (scanning) scanFrame = requestAnimationFrame(cameraLoop);
+  }
+  async function startCamera() {
+    if (!active || active.action !== "scan") return;
+    try {
+      await loadLibrary("jsQR.js", "jsQR");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Camera unavailable. Use an image file instead.");
+      await stopCamera();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (!backdrop.classList.contains("is-open") || !active || active.action !== "scan") {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+      camera = stream;
+      const video = $("keyQRVideo");
+      video.srcObject = stream;
+      video.hidden = false;
+      await video.play();
+      scanning = true;
+      $("keyQRStopCamera").disabled = false;
+      $("keyQRInsert").disabled = true;
+      $("keyQRDecoded").value = "";
+      status("Point the camera at the QR code. Hold steady and avoid glare.");
+      cameraLoop();
+    } catch (error) {
+      await stopCamera();
+      status(error.message || "Could not open camera. Try image upload.", true);
+    }
+  }
+  async function scanFile(file) {
+    if (!file || !active || active.action !== "scan") return;
+    await stopCamera();
+    if (file.size > 16 * 1024 * 1024) { status("Image exceeds the 16 MB limit.", true); return; }
+    let image;
+    try {
+      await loadLibrary("jsQR.js", "jsQR");
+      image = await createImageBitmap(file);
+      const result = decodePixels(image.width, image.height, image);
+      if (result) displayDecoded(result.data);
+      else status("No readable QR found. Try a larger, sharper image without glare.", true);
+    } catch (error) {
+      status("Could not read this image. Try PNG or JPEG instead.", true);
+    } finally {
+      if (image) image.close();
+      $("keyQRImageFile").value = "";
+    }
+  }
+  async function showGenerate() {
+    const { id, element } = active;
+    const text = inputValue(element); // Preserve exact bytes, including separators and whitespace.
+    const check = policy.check(id, "generate", text);
+    if (!check.ok) { status(check.reason, true); return; }
+    try {
+      await loadLibrary("qrcode-generator.js", "qrcode");
+      if (!active || active.id !== id) return;
+      const qr = window.qrcode(0, "L");
+      qr.addData(text, "Byte");
+      qr.make();
+      const count = qr.getModuleCount();
+      // Full-resolution, crisp nearest-neighbor output (minimum 8 pixels per module).
+      const modulePixels = Math.max(8, Math.ceil(720 / (count + 8)));
+      const side = (count + 8) * modulePixels;
+      const canvas = $("keyQRCanvas");
+      canvas.width = canvas.height = side;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, side, side);
+      context.fillStyle = "#000";
+      for (let y = 0; y < count; y++) for (let x = 0; x < count; x++) {
+        if (qr.isDark(y, x)) context.fillRect((x + 4) * modulePixels, (y + 4) * modulePixels, modulePixels, modulePixels);
+      }
+      $("keyQRGenerateArea").hidden = false;
+      status("QR ready (" + count + " × " + count + " modules, " + text.length + " characters).");
+    } catch (error) {
+      status("This content cannot fit in a single QR code. Consider shorter content or transferring a file.", true);
+    }
+  }
+  async function openField(id) {
+    const rule = policy.fields[id];
+    const element = document.getElementById(id);
+    if (!rule || !element) return;
+    await stopCamera();
+    lastFocus = document.activeElement;
+    active = { id, element, action: rule.action };
+    $("keyQRTitle").textContent = rule.action === "generate" ? "Generate QR" : "Scan QR";
+    $("keyQRFieldName").textContent = rule.label;
+    $("keyQRGenerateArea").hidden = true;
+    $("keyQRScanArea").hidden = true;
+    $("keyQRDecoded").value = "";
+    $("keyQRInsert").disabled = true;
+    status("");
+    backdrop.classList.add("is-open");
+    if (rule.action === "generate") {
+      await showGenerate();
+    } else {
+      $("keyQRScanArea").hidden = false;
+      status("Choose Camera or Scan image file.");
+    }
+    $("keyQRClose").focus();
+  }
+  function addFieldButtons() {
+    for (const [id, rule] of Object.entries(policy.fields)) {
+      const el = document.getElementById(id);
+      if (!el || root.querySelector('[data-key-qr-for="' + id + '"]')) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = rule.action === "generate" ? "QR" : "Scan QR";
+      button.className = "key-qr-field-button";
+      button.dataset.keyQrFor = id;
+      button.title = rule.action === "generate" ? "Generate QR from this field" : "Scan QR into this field";
+      button.addEventListener("click", () => openField(id));
+      const wrapper = el.closest(".block-reg");
+      const header = wrapper && wrapper.querySelector(".header-reg");
+      if (header) header.appendChild(button);
+      else if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") el.insertAdjacentElement("beforebegin", button);
+      else el.insertAdjacentElement("beforebegin", button);
+    }
+  }
+  $("keyQRClose").addEventListener("click", close);
+  backdrop.addEventListener("click", event => { if (event.target === backdrop) close(); });
+  document.addEventListener("keydown", event => {
+    if (!backdrop.classList.contains("is-open")) return;
+    if (event.key === "Escape") { event.preventDefault(); close(); }
+    if (event.key === "Tab") {
+      const focusable = Array.from(backdrop.querySelectorAll("button:not([disabled]), input:not([disabled]), textarea:not([disabled]), label[for]")).filter(el => el.getClientRects().length);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
+  $("keyQRStartCamera").addEventListener("click", startCamera);
+  $("keyQRStopCamera").addEventListener("click", stopCamera);
+  $("keyQRImageFile").addEventListener("change", event => scanFile(event.target.files[0]));
+  $("keyQRInsert").addEventListener("click", () => {
+    if (!active || active.action !== "scan") return;
+    const text = $("keyQRDecoded").value;
+    const checked = policy.check(active.id, "scan", text);
+    if (!checked.ok) { status(checked.reason, true); return; }
+    const target = active.element;
+    if (!target.isConnected || typeof target.value !== "string") return;
+    target.value = text;
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    target.dispatchEvent(new Event("change", { bubbles: true }));
+    close();
+  });
+  $("keyQRDownload").addEventListener("click", () => {
+    if (!active || active.action !== "generate" || $("keyQRGenerateArea").hidden) return;
+    const checked = policy.check(active.id, "generate", inputValue(active.element));
+    if (!checked.ok) { status(checked.reason, true); return; }
+    const url = $("keyQRCanvas").toDataURL("image/png");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "key-tools-" + active.id + "-qr.png";
+    link.click();
+  });
+
+  const open = () => {
+    addFieldButtons();
+    // Toolbar is an activation switch, not a general-purpose secret encoder.
+    status("Select a QR or Scan QR button beside an approved field.");
+    backdrop.classList.add("is-open");
+    $("keyQRTitle").textContent = "QR Tools";
+    $("keyQRFieldName").textContent = "";
+    $("keyQRGenerateArea").hidden = true;
+    $("keyQRScanArea").hidden = true;
+    lastFocus = document.activeElement;
+    active = null;
+    $("keyQRClose").focus();
+  };
+  window.keyToolsQRAddon = Object.freeze({ open, openField });
+  addFieldButtons();
+  open();
+})();
