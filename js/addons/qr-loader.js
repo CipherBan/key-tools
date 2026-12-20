@@ -180,17 +180,33 @@
     if (!file || !active || active.action !== "scan") return;
     await stopCamera();
     if (file.size > 16 * 1024 * 1024) { status("Image exceeds the 16 MB limit.", true); return; }
-    let image;
+    let image, objectUrl;
     try {
       await loadLibrary("jsQR.js", "jsQR");
-      image = await createImageBitmap(file);
-      const result = decodePixels(image.width, image.height, image);
+      if (typeof createImageBitmap === "function") {
+        image = await createImageBitmap(file);
+      } else {
+        // Older browsers can decode a locally selected image without createImageBitmap.
+        objectUrl = URL.createObjectURL(file);
+        image = new Image();
+        image.src = objectUrl;
+        if (typeof image.decode === "function") {
+          await image.decode();
+        } else {
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = reject;
+          });
+        }
+      }
+      const result = decodePixels(image.width || image.naturalWidth, image.height || image.naturalHeight, image);
       if (result) displayDecoded(result.data);
       else status("No readable QR found. Try a larger, sharper image without glare.", true);
     } catch (error) {
       status("Could not read this image. Try PNG or JPEG instead.", true);
     } finally {
-      if (image) image.close();
+      if (image && typeof image.close === "function") image.close();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       $("keyQRImageFile").value = "";
     }
   }
