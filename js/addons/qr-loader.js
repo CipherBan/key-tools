@@ -26,26 +26,26 @@
   css.textContent = `
 #keyQRBackdrop { position:fixed; inset:0; z-index:100100; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.45); box-sizing:border-box; }
 #keyQRBackdrop.is-open { display:flex; }
-#keyQRPanel { width:100%; max-width:1000px; height:min(90dvh,950px); min-height:320px; padding:20px; border:1px solid #ccc; border-radius:8px; background:#fff; color:#222; display:flex; flex-direction:column; gap:12px; box-sizing:border-box; font:14px/1.5 Arial,sans-serif; }
+#keyQRPanel { width:100%; max-width:1000px; height:min(90dvh,950px); min-height:0; padding:20px; border:1px solid #ccc; border-radius:8px; background:#fff; color:#222; display:flex; flex-direction:column; gap:12px; overflow:hidden; box-sizing:border-box; font:14px/1.5 Arial,sans-serif; }
 #keyQRPanel button, #keyQRPanel label { cursor:pointer; font:inherit; }
 #keyQRPanel button { border:1px solid #bbb; background:#fff; color:#222; border-radius:6px; min-height:40px; padding:8px 12px; }
 #keyQRPanel button:hover { background:#eee; }
 #keyQRPanel button:disabled { opacity:.55; cursor:default; }
 #keyQRHeader { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 #keyQRHeader h2 { margin:0; font-size:18px; }
-#keyQRScroll { overflow:auto; flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:12px; }
+#keyQRScroll { overflow-y:auto; overflow-x:hidden; flex:1; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:10px; }\n#keyQRBackdrop.is-generating #keyQRScroll { overflow:hidden; }\n#keyQRGenerateArea:not([hidden]) { display:flex; flex:1 1 auto; min-height:0; flex-direction:column; gap:8px; }
 #keyQRPanel .key-qr-actions { display:flex; flex-wrap:wrap; gap:8px; }
 #keyQRPanel .key-qr-note { margin:0; color:#555; font-size:13px; overflow-wrap:anywhere; }
 #keyQRStatus { margin:0; min-height:18px; font-size:13px; overflow-wrap:anywhere; }
 #keyQRStatus[data-error="true"] { color:#a32121; }
-#keyQRCanvasWrap { display:flex; align-items:center; justify-content:center; width:100%; overflow:auto; background:#fff; padding:10px; border:1px solid #ddd; border-radius:7px; }
-#keyQRCanvas { display:block; max-width:100%; width:auto; height:auto; image-rendering:pixelated; }
+#keyQRCanvasWrap { display:flex; flex:1 1 auto; min-height:0; min-width:0; align-items:center; justify-content:center; width:100%; overflow:hidden; background:#fff; padding:8px; border:1px solid #ddd; border-radius:7px; }
+#keyQRCanvas { display:block; flex:0 1 auto; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; image-rendering:pixelated; }
 #keyQRVideo { width:100%; max-height:48dvh; object-fit:contain; background:#111; border-radius:7px; }
 #keyQRPanel textarea { width:100%; min-height:88px; font:13px/1.4 monospace; padding:9px; resize:vertical; border:1px solid #bbb; border-radius:6px; background:#fafafa; }
 #keyQRPanel .key-qr-file { display:inline-flex; align-items:center; justify-content:center; border:1px solid #bbb; border-radius:6px; min-height:40px; padding:8px 12px; }
 #keyQRPanel .key-qr-field { overflow-wrap:anywhere; font-weight:bold; }
-.key-qr-field-button { margin-left:8px; }
-@media(max-width:600px) { #keyQRBackdrop { padding:10px; } #keyQRPanel { padding:12px; height:95dvh; } #keyQRPanel button { min-height:42px; } }
+.key-qr-field-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex-shrink:0; }\n.header-reg .key-qr-field-actions button, .key-qr-field-button { display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:5px 10px; border:1px solid #ccc; border-radius:5px; background:#f7f7f7; color:#222; font:12px/1.2 Arial,sans-serif; white-space:nowrap; cursor:pointer; }\n.header-reg .key-qr-field-actions button:hover, .key-qr-field-button:hover { background:#e9e9e9; }\n.block-reg .header-reg:has(.key-qr-field-actions) { gap:10px; flex-wrap:wrap; }\n.block-reg .header-reg:has(.key-qr-field-actions) > p { flex:1 1 150px; }
+@media(max-width:600px) { #keyQRBackdrop { padding:10px; } #keyQRPanel { padding:12px; height:95dvh; gap:8px; } #keyQRPanel button { min-height:42px; } #keyQRCanvasWrap { padding:5px; } #keyQRSizeTip { font-size:12px; } }\n@media(max-height:470px) { #keyQRBackdrop { padding:4px; } #keyQRPanel { height:calc(100dvh - 8px); padding:8px; gap:5px; } #keyQRBackdrop.is-generating #keyQRScroll > .key-qr-note { display:none; } #keyQRSizeTip { display:none; } }
 `;
   document.head.appendChild(css);
 
@@ -107,7 +107,7 @@
   }
   function close() {
     stopCamera();
-    backdrop.classList.remove("is-open");
+    backdrop.classList.remove("is-open", "is-generating");
     $("keyQRDecoded").value = "";
     $("keyQRImageFile").value = "";
     active = null;
@@ -259,6 +259,7 @@
     $("keyQRInsert").disabled = true;
     status("");
     backdrop.classList.add("is-open");
+    backdrop.classList.toggle("is-generating", rule.action === "generate");
     if (rule.action === "generate") {
       await showGenerate();
     } else {
@@ -271,18 +272,53 @@
     for (const [id, rule] of Object.entries(policy.fields)) {
       const el = document.getElementById(id);
       if (!el || root.querySelector('[data-key-qr-for="' + id + '"]')) continue;
+      const block = el.closest(".block-reg");
+      if (!block) continue;
+
+      // A QR button always belongs in the header of the specific field.
+      // Existing Copy controls stay beside it; missing headers use the
+      // field's own preceding label instead of appearing as loose buttons.
+      let header = el.previousElementSibling;
+      if (!header || !header.classList.contains("header-reg")) {
+        header = null;
+        const previous = el.previousElementSibling;
+        if (previous && previous.tagName === "P") {
+          header = document.createElement("div");
+          header.className = "header-reg";
+          block.insertBefore(header, previous);
+          header.appendChild(previous);
+        }
+      }
+      if (!header) {
+        // The safe fallback is a dedicated header, never an unlabelled button.
+        header = document.createElement("div");
+        header.className = "header-reg";
+        const label = document.createElement("p");
+        label.textContent = rule.label + ":";
+        header.appendChild(label);
+        el.insertAdjacentElement("beforebegin", header);
+      }
+      let actions = header.querySelector(".key-qr-field-actions");
+      if (!actions) {
+        actions = document.createElement("div");
+        actions.className = "key-qr-field-actions";
+        // Preserve existing copy buttons and their listeners.
+        for (const child of Array.from(header.children)) {
+          if (child.tagName === "BUTTON") actions.appendChild(child);
+        }
+        header.appendChild(actions);
+      }
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = rule.action === "generate" ? "QR" : "Scan QR";
+      button.textContent = rule.action === "generate" ? "Show QR" : "Scan QR";
       button.className = "key-qr-field-button";
       button.dataset.keyQrFor = id;
-      button.title = rule.action === "generate" ? "Generate QR from this field" : "Scan QR into this field";
+      button.title = rule.action === "generate"
+        ? "Generate QR from " + rule.label
+        : "Scan QR into " + rule.label;
+      button.setAttribute("aria-label", button.title);
       button.addEventListener("click", () => openField(id));
-      const wrapper = el.closest(".block-reg");
-      const header = wrapper && wrapper.querySelector(".header-reg");
-      if (header) header.appendChild(button);
-      else if (el.tagName === "TEXTAREA" || el.tagName === "INPUT") el.insertAdjacentElement("beforebegin", button);
-      else el.insertAdjacentElement("beforebegin", button);
+      actions.appendChild(button);
     }
   }
   $("keyQRClose").addEventListener("click", close);
@@ -332,6 +368,7 @@
     // Toolbar is an activation switch, not a general-purpose secret encoder.
     status("Select a QR or Scan QR button beside an approved field.");
     backdrop.classList.add("is-open");
+    backdrop.classList.remove("is-generating");
     $("keyQRTitle").textContent = "QR Tools";
     $("keyQRFieldName").textContent = "";
     $("keyQRGenerateArea").hidden = true;
