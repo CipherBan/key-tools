@@ -26,7 +26,7 @@
   css.textContent = `
 #keyQRBackdrop { position:fixed; inset:0; z-index:100100; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.45); box-sizing:border-box; }
 #keyQRBackdrop.is-open { display:flex; }
-#keyQRPanel { width:100%; max-width:1000px; height:min(90dvh,950px); min-height:0; padding:20px; border:1px solid #ccc; border-radius:8px; background:#fff; color:#222; display:flex; flex-direction:column; gap:12px; overflow:hidden; box-sizing:border-box; font:14px/1.5 Arial,sans-serif; }
+#keyQRPanel { width:100%; max-width:880px; height:min(90dvh,950px); min-height:0; padding:20px; border:1px solid #ccc; border-radius:8px; background:#fff; color:#222; display:flex; flex-direction:column; gap:12px; overflow:hidden; box-sizing:border-box; font:14px/1.5 Arial,sans-serif; }
 #keyQRPanel button, #keyQRPanel label { cursor:pointer; font:inherit; }
 #keyQRPanel button { border:1px solid #bbb; background:#fff; color:#222; border-radius:6px; min-height:40px; padding:8px 12px; }
 #keyQRPanel button:hover { background:#eee; }
@@ -38,6 +38,11 @@
 #keyQRPanel .key-qr-note { margin:0; color:#555; font-size:13px; overflow-wrap:anywhere; }
 #keyQRStatus { margin:0; min-height:18px; font-size:13px; overflow-wrap:anywhere; }
 #keyQRStatus[data-error="true"] { color:#a32121; }
+#keyQRCanvasWrap[hidden] {display:none;}
+#keyQRSensitiveGate { border:1px solid #d6ba84; background:#fffbf1; border-radius:7px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+#keyQRSensitiveGate[hidden] {display:none;}
+#keyQRSensitiveGate p {margin:0; overflow-wrap:anywhere;}
+#keyQRSensitiveGate button {align-self:flex-start; border-color:#a57b37;}
 #keyQRCanvasWrap { display:flex; flex:1 1 auto; min-height:0; min-width:0; align-items:center; justify-content:center; width:100%; overflow:hidden; background:#fff; padding:8px; border:1px solid #ddd; border-radius:7px; }
 #keyQRCanvas { display:block; flex:0 1 auto; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; image-rendering:pixelated; }
 #keyQRVideo { width:100%; max-height:48dvh; object-fit:contain; background:#111; border-radius:7px; }
@@ -62,9 +67,14 @@
         <div class="key-qr-field" id="keyQRFieldName"></div>
         <p id="keyQRStatus" role="status" aria-live="polite"></p>
         <div id="keyQRGenerateArea" hidden>
+          <div id="keyQRSensitiveGate" hidden role="group" aria-label="Sensitive QR confirmation">
+            <strong>Private derivation material</strong>
+            <p>The root chain is derived from your private key. A QR code can be photographed or saved. Reveal it only on a trusted offline device for a necessary transfer.</p>
+            <button type="button" id="keyQRRevealSensitive">I understand — show root chain QR</button>
+          </div>
           <div id="keyQRCanvasWrap"><canvas id="keyQRCanvas"></canvas></div>
           <p class="key-qr-note" id="keyQRSizeTip">Use a bright, large display. Long messages produce denser codes, which may be difficult for older 2 MP cameras and webcams. Move the devices closer or use image upload.</p>
-          <div class="key-qr-actions"><button type="button" id="keyQRDownload">Save QR PNG</button></div>
+          <div class="key-qr-actions" id="keyQRDownloadActions"><button type="button" id="keyQRDownload">Save QR PNG</button></div>
         </div>
         <div id="keyQRScanArea" hidden>
           <div class="key-qr-actions">
@@ -88,7 +98,7 @@
     $("keyQRStatus").dataset.error = String(error);
   };
   const inputValue = el => (typeof el.value === "string" ? el.value : el.textContent);
-  let active = null, camera = null, scanning = false, scanFrame = 0, lastFocus = null, generatedText = null;
+  let active = null, camera = null, scanning = false, scanFrame = 0, lastFocus = null, generatedText = null, sensitiveApproved = false;
   const decodeCanvas = document.createElement("canvas");
   const decodeContext = decodeCanvas.getContext("2d", { willReadFrequently: true });
 
@@ -112,6 +122,7 @@
     $("keyQRImageFile").value = "";
     active = null;
     generatedText = null;
+    sensitiveApproved = false;
     if (lastFocus && lastFocus.isConnected) lastFocus.focus();
   }
   function displayDecoded(text) {
@@ -215,6 +226,13 @@
     const text = inputValue(element); // Preserve exact bytes, including separators and whitespace.
     const check = policy.check(id, "generate", text);
     if (!check.ok) { status(check.reason, true); return; }
+    const mustConfirm = Boolean(policy.fields[id].sensitive && !sensitiveApproved);
+    $("keyQRSensitiveGate").hidden = !mustConfirm;
+    $("keyQRCanvasWrap").hidden = mustConfirm;
+    $("keyQRSizeTip").hidden = mustConfirm;
+    $("keyQRDownloadActions").hidden = mustConfirm;
+    $("keyQRGenerateArea").hidden = false;
+    if (mustConfirm) { status("Sensitive export requires your confirmation."); return; }
     try {
       await loadLibrary("qrcode-generator.js", "qrcode");
       if (!active || active.id !== id) return;
@@ -255,6 +273,7 @@
     $("keyQRGenerateArea").hidden = true;
     $("keyQRScanArea").hidden = true;
     generatedText = null;
+    sensitiveApproved = false;
     $("keyQRDecoded").value = "";
     $("keyQRInsert").disabled = true;
     status("");
@@ -358,8 +377,14 @@
     target.dispatchEvent(new Event("change", { bubbles: true }));
     close();
   });
+  $("keyQRRevealSensitive").addEventListener("click", () => {
+    if (!active || active.id !== "rootChainAll" || sensitiveApproved) return;
+    sensitiveApproved = true;
+    showGenerate();
+  });
   $("keyQRDownload").addEventListener("click", () => {
     if (!active || active.action !== "generate" || $("keyQRGenerateArea").hidden) return;
+    if (policy.fields[active.id].sensitive && !sensitiveApproved) return;
     const currentText = inputValue(active.element);
     const checked = policy.check(active.id, "generate", currentText);
     if (!checked.ok) { status(checked.reason, true); return; }
@@ -385,6 +410,7 @@
     lastFocus = document.activeElement;
     active = null;
     generatedText = null;
+    sensitiveApproved = false;
     $("keyQRClose").focus();
   };
   window.keyToolsQRAddon = Object.freeze({ open, openField });
