@@ -46,7 +46,7 @@ css.textContent = `
 }
 #searchPanel {
     width: 100%;
-    max-width: 1000px;
+    max-width: 880px;
     height: 90%;
     padding: 20px;
     background: #fff;
